@@ -5,7 +5,7 @@ document.getElementById("form-login").addEventListener("submit", function (event
   var senha = document.getElementById("senha").value;
 
   if (email === "" || senha === "") {
-    alert("Preencha o email e a senha.");
+    mensagemAuth("Preencha o email e a senha.");
     return;
   }
 
@@ -19,10 +19,11 @@ document.getElementById("form-login").addEventListener("submit", function (event
   }
 
   if (!encontrado || encontrado.senha !== hashSenha(senha)) {
-    alert("Email ou senha inválidos.");
+    mensagemAuth("Email ou senha inválidos.");
     return;
   }
 
   definirSessao(email);
+  mensagemAuth("Login realizado! Abrindo o app...");
   window.location.href = "app.html";
 });

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Controle Financeiro</title>
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,6 +22,14 @@
   </header>
 
   <main class="app-main">
+    <section class="card barra-filtro surgir">
+      <div class="campo">
+        <label for="filtro-mes">Período</label>
+        <select id="filtro-mes"></select>
+      </div>
+      <p class="dica" id="filtro-status"></p>
+    </section>
+
     <div class="grid-principal">
       <div class="coluna-esquerda">
         <section class="card-destaque surgir">
@@ -30,7 +39,7 @@
         </section>
 
         <section class="card surgir surgir-2">
-          <h2>Resumo</h2>
+          <h2>Resumo do período</h2>
           <div class="resumo-linha">
             <span>Receitas</span>
             <span id="total-receitas" class="receita"></span>
@@ -39,10 +48,14 @@
             <span>Despesas</span>
             <span id="total-despesas" class="despesa"></span>
           </div>
+          <div class="resumo-linha">
+            <span>Saldo do período</span>
+            <span id="saldo-periodo"></span>
+          </div>
         </section>
 
-        <section class="card surgir surgir-3">
-          <h2>Adicionar receita</h2>
+        <section class="card surgir surgir-3" id="card-receita">
+          <h2 id="titulo-form-receita">Adicionar receita</h2>
           <form id="form-receita" class="form-grid">
             <div class="campo">
               <label for="descricao">Descrição</label>
@@ -52,12 +65,19 @@
               <label for="valor">Valor (R$)</label>
               <input type="number" id="valor" step="0.01" min="0" placeholder="0,00">
             </div>
-            <button type="submit" class="btn-principal">Adicionar receita</button>
+            <div class="campo">
+              <label for="data-receita">Data</label>
+              <input type="date" id="data-receita">
+            </div>
+            <div class="form-acoes">
+              <button type="submit" id="btn-receita" class="btn-principal">Adicionar receita</button>
+              <button type="button" id="cancelar-receita" class="btn-ghost" hidden>Cancelar edição</button>
+            </div>
           </form>
         </section>
 
-        <section class="card surgir surgir-3">
-          <h2>Adicionar despesa</h2>
+        <section class="card surgir surgir-3" id="card-despesa">
+          <h2 id="titulo-form-despesa">Adicionar despesa</h2>
           <form id="form-despesa" class="form-grid">
             <div class="campo">
               <label for="descricao-despesa">Descrição</label>
@@ -80,14 +100,22 @@
                 <input type="number" id="valor-despesa" step="0.01" min="0" placeholder="0,00">
               </div>
             </div>
-            <button type="submit" class="btn-principal">Adicionar despesa</button>
+            <div class="campo">
+              <label for="data-despesa">Data</label>
+              <input type="date" id="data-despesa">
+            </div>
+            <div class="form-acoes">
+              <button type="submit" id="btn-despesa" class="btn-principal">Adicionar despesa</button>
+              <button type="button" id="cancelar-despesa" class="btn-ghost" hidden>Cancelar edição</button>
+            </div>
           </form>
         </section>
       </div>
 
       <div class="coluna-direita">
         <section class="card surgir surgir-2">
-          <h2>Extrato</h2>
+          <h2>Extrato do período</h2>
+          <p class="dica">Use Editar para corrigir um lançamento ou Excluir para removê-lo.</p>
           <ul id="lista-transacoes" class="lista-transacoes"></ul>
         </section>
 
@@ -97,13 +125,46 @@
         </section>
 
         <section class="card surgir surgir-3">
+          <h2 id="titulo-metas">Metas do mês</h2>
+          <p class="dica">Defina um limite por categoria e acompanhe o gasto do período selecionado.</p>
+          <form id="form-meta" class="form-grid">
+            <div class="campo-duplo">
+              <div class="campo">
+                <label for="categoria-meta">Categoria</label>
+                <select id="categoria-meta">
+                  <option>Moradia</option>
+                  <option>Alimentação</option>
+                  <option>Transporte</option>
+                  <option>Lazer</option>
+                  <option>Saúde</option>
+                  <option>Outros</option>
+                </select>
+              </div>
+              <div class="campo">
+                <label for="valor-meta">Limite (R$)</label>
+                <input type="number" id="valor-meta" step="0.01" min="0" placeholder="0,00">
+              </div>
+            </div>
+            <button type="submit" class="btn-principal">Definir meta</button>
+          </form>
+          <ul id="lista-metas" class="lista-metas"></ul>
+        </section>
+
+        <section class="card surgir surgir-3">
           <h2>Importar extrato (CSV)</h2>
-          <p class="dica">Formato: descricao,valor,tipo,categoria (uma transação por linha).</p>
+          <p class="dica">Formato: descricao,valor,tipo,categoria,data (data AAAA-MM-DD; se vazio, usa hoje).</p>
           <label class="file-input">
             <span>Selecionar arquivo CSV</span>
             <input type="file" id="arquivo-csv" accept=".csv">
           </label>
-          <p class="dica" id="csv-status"></p>
+          <p class="dica" id="csv-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="card surgir surgir-3">
+          <h2>Exportar relatório (CSV)</h2>
+          <p class="dica">Baixe as transações do período selecionado em um arquivo compatível com a importação.</p>
+          <button type="button" id="btn-exportar" class="btn-principal">Exportar CSV</button>
+          <p id="exportar-status" class="status-texto" role="status" aria-live="polite"></p>
         </section>
 
         <section class="card surgir surgir-3">
@@ -122,18 +183,22 @@
             <span>Autorizo o compartilhamento dos meus dados (simulado)</span>
           </label>
           <button type="button" id="btn-openfinance" class="btn-principal">Conectar e importar</button>
-          <p id="status-openfinance" class="status-texto"></p>
+          <p id="status-openfinance" class="status-texto" role="status" aria-live="polite"></p>
         </section>
       </div>
     </div>
   </main>
+
+  <div id="aviso-exclusao" class="aviso-exclusao" role="status" aria-live="polite" aria-atomic="true" hidden>
+    <span id="aviso-exclusao-texto"></span>
+    <button type="button" id="btn-desfazer" class="btn-acao">Desfazer</button>
+  </div>
 
   <footer class="app-rodape">
     <p>Projeto acadêmico — dados salvos localmente no seu navegador.</p>
   </footer>
 
   <script src="auth.js"></script>
-  <script>exigirLogin();</script>
   <script src="app.js"></script>
 </body>
 </html>

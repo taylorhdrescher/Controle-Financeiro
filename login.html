@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Entrar — Controle Financeiro</title>
+  <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,10 +18,12 @@
 
     <form id="form-login">
       <label for="email">Email</label>
-      <input type="email" id="email" placeholder="voce@email.com" autocomplete="email">
+      <input type="email" id="email" placeholder="voce@email.com" autocomplete="email" required>
 
       <label for="senha">Senha</label>
-      <input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password">
+      <input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password" required>
+
+      <p id="mensagem-auth" class="mensagem-auth" role="alert" aria-live="assertive"></p>
 
       <button type="submit" class="botao">Entrar</button>
     </form>

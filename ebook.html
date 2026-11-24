@@ -31,27 +31,35 @@
 
 <h1>EBOOK — Controle Financeiro do Zero</h1>
 <p><strong>Tutorial guiado, microetapa por microetapa.</strong></p>
-<blockquote>Projeto didático: um site responsivo de controle financeiro pessoal (receitas, despesas e saldo), construído do zero, ensinando programação para iniciantes absolutos.</blockquote>
+<blockquote>Projeto didático: um site responsivo de controle financeiro pessoal (receitas, despesas com data, saldo, filtro por mês, metas por categoria, edição/exclusão com desfazer e exportação de CSV), construído do zero, ensinando programação para iniciantes absolutos.</blockquote>
 
 <h2>Como funciona este tutorial</h2>
 <ul>
   <li>Avançamos <strong>uma microetapa por vez</strong>: objetivo &rarr; implementa&ccedil;&atilde;o &rarr; explica&ccedil;&atilde;o &rarr; teste &rarr; resultado.</li>
   <li>Linguagem acess&iacute;vel: cada conceito novo &eacute; explicado primeiro em portugu&ecirc;s simples.</li>
   <li>Usa apenas HTML, CSS e JavaScript puro &mdash; sem instalar nada al&eacute;m de um editor (VSCode, opcional).</li>
+  <li>Alguns exemplos fixam datas de outubro de 2026 s&oacute; para demonstrar o filtro; o <code>exemplo-extrato.csv</code> usa novembro de 2026, o m&ecirc;s da apresenta&ccedil;&atilde;o.</li>
 </ul>
 
 <h2 class="pagebreak">Sum&aacute;rio</h2>
 <ol>
   <li>Fase 1 &mdash; Estrutura e interface b&aacute;sica (4 microetapas)</li>
-  <li>Fase 2 &mdash; Cadastro de transa&ccedil;&otilde;es (6 microetapas)</li>
-  <li>Bugs corrigidos (saldo ap&oacute;s F5 e transa&ccedil;&atilde;o sem valor)</li>
+  <li>Fase 2 &mdash; Cadastro de transa&ccedil;&otilde;es (6 microetapas)
+    <ul><li>Bugs corrigidos: saldo ap&oacute;s F5 e transa&ccedil;&atilde;o sem valor</li></ul>
+  </li>
   <li>Fase 3 &mdash; Categorias e organiza&ccedil;&atilde;o (3 microetapas)</li>
   <li>Fase 4 &mdash; Resumo e total por categoria (3 microetapas)</li>
   <li>Fase 5 &mdash; Aperfei&ccedil;oamentos e diferenciais (2 microetapas)</li>
   <li>Fase 6 &mdash; Entrada do site: landing + cadastro/login (7 microetapas)</li>
+  <li>Fase 7 &mdash; Metas de gasto por categoria (3 microetapas)</li>
+  <li>Fase 8 &mdash; Datas nas transa&ccedil;&otilde;es e filtro por m&ecirc;s (6 microetapas)</li>
+  <li>Fase 9 &mdash; Editar e excluir transa&ccedil;&otilde;es (4 microetapas)</li>
+  <li>Fase 10 &mdash; Desfazer exclus&atilde;o (4 microetapas)</li>
+  <li>Fase 11 &mdash; Exportar relat&oacute;rio em CSV (3 microetapas)</li>
   <li>GitHub: subindo o projeto para a nuvem</li>
   <li>Gloss&aacute;rio: conceitos aprendidos</li>
-  <li>Pr&oacute;ximos passos</li>
+  <li>Encerramento &mdash; resumo e ideias futuras</li>
+  <li>Relat&oacute;rio de IA &mdash; como o trabalho foi feito</li>
 </ol>
 
 <h1>FASE 1 &mdash; ESTRUTURA E INTERFACE B&Aacute;SICA</h1>
@@ -217,7 +225,7 @@ function exibirSaldo() {
 <h2 class="pagebreak">BUG CORRIGIDO &mdash; saldo n&atilde;o aparecia ap&oacute;s F5</h2>
 <p><strong>Sintoma:</strong> ap&oacute;s atualizar, o saldo sumia; ao fazer uma transa&ccedil;&atilde;o nova, somava com o valor antigo.</p>
 <p><strong>Diagn&oacute;stico:</strong> a gaveta (localStorage) sempre funcionou. Faltava <strong>pintar o n&uacute;mero na tela ao abrir a p&aacute;gina</strong>: a chamada inicial <code>exibirSaldo();</code> no final do <code>app.js</code> havia sido perdida.</p>
-<p><strong>Corre&ccedil;&atilde;o:</strong> chamada <code>exibirSaldo();</code> adicionada no final do arquivo.</p>
+<p><strong>Corre&ccedil;&atilde;o:</strong> adicionada a chamada que desenha o saldo ao abrir a p&aacute;gina. Depois das refatora&ccedil;&otilde;es, o <code>app.js</code> termina com <code>atualizarTela();</code>, que chama <code>exibirSaldo()</code> junto com as outras se&ccedil;&otilde;es.</p>
 <p><strong>Li&ccedil;&atilde;o:</strong> um c&oacute;digo pode estar funcionando (guardando certo) mas n&atilde;o fazer o que esperamos (mostrar). Por isso testamos sempre &mdash; &eacute; assim que se depura em projetos reais.</p>
 
 <h2 class="pagebreak">MICROETAPA 4 &mdash; O EXTRATO (ARRAY E JSON)</h2>
@@ -642,6 +650,856 @@ var saldo = Number(localStorage.getItem(prefixo + "saldo")) || 0;</pre>
 </ul>
 <p><strong>Bug corrigido de passagem:</strong> o saldo aparecia <strong>"R$ R$ 2500,00"</strong>. A fun&ccedil;&atilde;o <code>formatarDinheiro</code> j&aacute; coloca o "R$", mas o <code>app.html</code> tamb&eacute;m tinha um "R$" fixo &mdash; removemos o do HTML.</p>
 
+<h1 class="pagebreak">FASE 7 &mdash; METAS DE GASTO POR CATEGORIA</h1>
+<p>At&eacute; aqui o app j&aacute; mostra quanto voc&ecirc; gastou em cada categoria. Nesta fase ele passa a comparar esse gasto com um <strong>limite</strong> definido por voc&ecirc; &mdash; a meta.</p>
+
+<h2>Microetapa 1 &mdash; Guardar as metas por usu&aacute;rio</h2>
+<p>Cada categoria pode ter um valor-limite. Guardamos tudo em um objeto <code>{ "Alimenta&ccedil;&atilde;o": 600, "Lazer": 200 }</code> no localStorage, com o mesmo prefixo por usu&aacute;rio.</p>
+<pre>var metas = JSON.parse(localStorage.getItem(prefixo + "metas")) || {};
+
+function salvarMetas() {
+  localStorage.setItem(prefixo + "metas", JSON.stringify(metas));
+}</pre>
+<p><strong>Conceitos:</strong> dicion&aacute;rio (objeto cujas chaves s&atilde;o as categorias), <code>JSON.stringify</code>/<code>JSON.parse</code> e chave por usu&aacute;rio (<code>cf_&lt;email&gt;_metas</code>). Assim a meta de uma conta n&atilde;o aparece na outra.</p>
+<p><strong>Teste:</strong> defina uma meta, recarregue com F5 e confirme que ela continua l&aacute;.</p>
+
+<h2>Microetapa 2 &mdash; Formul&aacute;rio para definir a meta</h2>
+<p>Um novo cart&atilde;o <strong>Metas de gasto</strong> tem um <code>select</code> de categoria (as mesmas do formul&aacute;rio de despesa), um campo num&eacute;rico para o limite e o bot&atilde;o <strong>Definir meta</strong>.</p>
+<pre>document.getElementById("form-meta").addEventListener("submit", function (evento) {
+  evento.preventDefault();
+
+  var categoria = document.getElementById("categoria-meta").value;
+  var valor = Number(document.getElementById("valor-meta").value);
+
+  if (valor &lt;= 0) {
+    alert("Digite uma meta maior que zero.");
+    return;
+  }
+
+  metas[categoria] = valor;
+  salvarMetas();
+  atualizarTela();
+});</pre>
+<p><strong>Detalhe importante:</strong> se voc&ecirc; escolher uma categoria que j&aacute; tem meta, o valor &eacute; <strong>substitu&iacute;do</strong> (n&atilde;o duplicado). O objeto guarda no m&aacute;ximo uma meta por categoria.</p>
+<p><strong>Conceitos:</strong> reutiliza&ccedil;&atilde;o da valida&ccedil;&atilde;o (<code>if valor &lt;= 0</code>), atribui&ccedil;&atilde;o em objeto com chave din&acirc;mica (<code>metas[categoria]</code>) e limpeza do campo depois de salvar.</p>
+
+<h2>Microetapa 3 &mdash; Barra de progresso, aviso e remo&ccedil;&atilde;o</h2>
+<p>Para cada meta, o app calcula o gasto acumulado da categoria e o percentual:</p>
+<pre>var gasto = totais[categoria] || 0;
+var percentual = limite &gt; 0 ? (gasto / limite) * 100 : 0;</pre>
+<p>E monta um cart&atilde;o com o nome da categoria, o texto "R$ gasto de R$ limite", uma <strong>trilha</strong> com barra preenchida (<code>width</code> em %), o status "Restam R$ ..." ou "Excedeu R$ ..." e o bot&atilde;o <strong>Remover</strong>.</p>
+<table>
+  <tr><th>Percentual</th><th>Classe</th><th>Cor</th></tr>
+  <tr><td>abaixo de 80%</td><td>(padr&atilde;o)</td><td>verde</td></tr>
+  <tr><td>80% a 99%</td><td>.meta-alerta</td><td>laranja</td></tr>
+  <tr><td>100% ou mais</td><td>.meta-estourada</td><td>vermelho</td></tr>
+</table>
+<p>A largura &eacute; limitada com <code>Math.min(percentual, 100)</code> para a barra n&atilde;o "vazar" do cart&atilde;o.</p>
+<p><strong>Remover:</strong> cada bot&atilde;o guarda a categoria em <code>dataset.categoria</code>. No clique, usamos <code>this</code> para saber qual bot&atilde;o foi clicado:</p>
+<pre>remover.addEventListener("click", function () {
+  delete metas[this.dataset.categoria];
+  salvarMetas();
+  atualizarTela();
+});</pre>
+<p><strong>Conceitos novos:</strong> percentual, <code>Math.min</code>, <code>style.width</code>, classes de estado, <code>dataset</code>, <code>this</code> no evento e <code>delete</code>.</p>
+<p><strong>Teste:</strong> defina uma meta de R$ 250 para Alimenta&ccedil;&atilde;o e adicione uma despesa de R$ 200. A barra fica em 80% (laranja). Adicione mais R$ 200: a barra chega a 100% e o status muda para "Excedeu". Remova a meta e o cart&atilde;o volta ao estado vazio.</p>
+<p><strong>Corre&ccedil;&otilde;es de passagem:</strong> despesas sem categoria (CSV antigo/importado) ca&iacute;am em uma chave <code>undefined</code> na lista de gastos; agora usam <code>transacao.categoria || "Outros"</code>. V&aacute;rios textos do <code>app.js</code> tamb&eacute;m estavam com "mojibake" (<code>Sal&Atilde;&iexcl;rio</code>, <code>&acirc;&euro;&rdquo;</code>) porque o arquivo tinha UTF-8 interpretado como Windows-1252; as strings foram reescritas corretamente.</p>
+<p><strong>Observa&ccedil;&atilde;o:</strong> na Fase 7 o progresso usava o <strong>total acumulado</strong> da categoria, porque as transa&ccedil;&otilde;es ainda n&atilde;o tinham data. Na Fase 8 isso muda: as metas passam a acompanhar o <strong>m&ecirc;s selecionado</strong> no filtro (e "Todos os per&iacute;odos" mostra o acumulado).</p>
+<p><strong>Ajuste na landing (na &eacute;poca):</strong> o card de recursos e o plano Gr&aacute;tis passaram a mencionar metas; depois da Fase 8, o PRO passou a falar em "metas diferentes para cada m&ecirc;s (em breve)". Esse texto foi revisado no fechamento do projeto: hoje a landing deixa claro que esses itens s&atilde;o roadmap conceitual, fora do escopo.</p>
+<p><strong>Li&ccedil;&atilde;o:</strong> uma meta transforma um n&uacute;mero solto em <strong>decis&atilde;o</strong>: "posso gastar mais?" fica mais f&aacute;cil de responder quando vemos quanto falta. E calcular percentual &eacute; s&oacute; dividir o gasto pelo limite e multiplicar por 100.</p>
+
+<h1 class="pagebreak">FASE 8 &mdash; DATAS NAS TRANSA&Ccedil;&Otilde;ES E FILTRO POR M&Ecirc;S</h1>
+<p>At&eacute; aqui o app somava tudo o que j&aacute; tinha sido lan&ccedil;ado. Nesta fase cada transa&ccedil;&atilde;o ganha uma <strong>data</strong>, e o app passa a mostrar um <strong>per&iacute;odo por vez</strong> &mdash; o m&ecirc;s atual por padr&atilde;o, com a op&ccedil;&atilde;o de ver todos os meses.</p>
+
+<h2>Microetapa 1 &mdash; Data local em formato ISO</h2>
+<p><strong>O que &eacute; / por qu&ecirc;:</strong> usamos o formato <strong>ISO</strong> <code>AAAA-MM-DD</code> (ex.: <code>2026-10-25</code>). &Eacute; o mesmo formato do <code>&lt;input type="date"&gt;</code>, &eacute; f&aacute;cil de guardar como texto e ordena sozinho: comparar <code>"2026-10-25"</code> com <code>"2026-09-10"</code> funciona como comparar n&uacute;meros.</p>
+<p><strong>Os helpers no <code>app.js</code>:</strong></p>
+<pre>function hojeISO() {
+  var agora = new Date();
+  var mes = String(agora.getMonth() + 1).padStart(2, "0");
+  var dia = String(agora.getDate()).padStart(2, "0");
+  return agora.getFullYear() + "-" + mes + "-" + dia;
+}
+
+function dataValida(data) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) {
+    return false;
+  }
+
+  var partes = data.split("-");
+  var ano = Number(partes[0]);
+  var mes = Number(partes[1]);
+  var dia = Number(partes[2]);
+  var verificacao = new Date(ano, mes - 1, dia);
+
+  return verificacao.getFullYear() === ano &amp;&amp;
+    verificacao.getMonth() === mes - 1 &amp;&amp;
+    verificacao.getDate() === dia;
+}
+
+function formatarData(data) {
+  if (!dataValida(data)) {
+    return "Sem data";
+  }
+
+  var partes = data.split("-");
+  return partes[2] + "/" + partes[1] + "/" + partes[0];
+}
+
+function mesAtual() {
+  return hojeISO().slice(0, 7);
+}
+
+function formatarMes(mes) {
+  var nomes = [
+    "Janeiro", "Fevereiro", "Mar&ccedil;o", "Abril", "Maio", "Junho",
+    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+  ];
+  var partes = mes.split("-");
+  var indice = Number(partes[1]) - 1;
+
+  if (indice &lt; 0 || indice &gt; 11) {
+    return mes;
+  }
+
+  return nomes[indice] + " de " + partes[0];
+}</pre>
+<p><strong>Por que n&atilde;o usar <code>toISOString()</code>?</strong> Porque ele converte para UTC. Em um fuso como o do Brasil (UTC&minus;3), uma data local &agrave; noite pode virar o dia seguinte em UTC e aparecer errada. Usamos os getters locais (<code>getFullYear</code>, <code>getMonth</code>, <code>getDate</code>) e montamos o texto manualmente.</p>
+<p><strong>Conceitos:</strong> <code>getFullYear</code>, <code>getMonth</code> (janeiro &eacute; 0, por isso <code>+ 1</code>), <code>getDate</code>, <code>padStart</code> para completar com zero, <code>split</code>, <code>slice(0, 7)</code> e express&atilde;o regular.</p>
+<p><strong>Teste:</strong> <code>dataValida("2026-02-31")</code> deve retornar <code>false</code>; <code>formatarData("2026-10-25")</code> deve retornar <code>25/10/2026</code>; <code>formatarMes("2026-10")</code> deve retornar <code>Outubro de 2026</code>.</p>
+
+<h2>Microetapa 2 &mdash; Migrar transa&ccedil;&otilde;es antigas</h2>
+<p><strong>O problema:</strong> quem j&aacute; usava o app tinha transa&ccedil;&otilde;es salvas <strong>sem data</strong>. Se o filtro passasse a exigir data, essas transa&ccedil;&otilde;es sumiriam.</p>
+<p><strong>A decis&atilde;o:</strong> atribuir <strong>hoje</strong> &agrave;s transa&ccedil;&otilde;es antigas, uma &uacute;nica vez, e salvar a lista corrigida. &Eacute; uma <strong>migra&ccedil;&atilde;o de dados</strong>: adaptar registros antigos ao formato novo sem perder o hist&oacute;rico.</p>
+<pre>function migrarDatasAntigas() {
+  var mudou = false;
+
+  for (var i = 0; i &lt; transacoes.length; i++) {
+    if (!dataValida(transacoes[i].data)) {
+      transacoes[i].data = hojeISO();
+      mudou = true;
+    }
+  }
+
+  if (mudou) {
+    salvarTransacoes();
+  }
+}
+
+var filtroMes = mesAtual();
+migrarDatasAntigas();</pre>
+<p><strong>Detalhe:</strong> a migra&ccedil;&atilde;o s&oacute; mexe em quem est&aacute; sem data ou com data inv&aacute;lida. Quem j&aacute; tem data continua igual. O <code>if (mudou)</code> evita gravar no localStorage sem necessidade.</p>
+<p><strong>Teste:</strong> abra o app com uma transa&ccedil;&atilde;o antiga, recarregue com F5 e confirme que ela aparece com a data de hoje e que essa data ficou salva.</p>
+
+<h2>Microetapa 3 &mdash; Data nos formul&aacute;rios</h2>
+<p><strong>O HTML:</strong> cada formul&aacute;rio ganhou um campo de data:</p>
+<pre>&lt;div class="campo"&gt;
+  &lt;label for="data-receita"&gt;Data&lt;/label&gt;
+  &lt;input type="date" id="data-receita"&gt;
+&lt;/div&gt;</pre>
+<p>O campo de despesa usa <code>id="data-despesa"</code>. No carregamento, o JS preenche os dois com a data de hoje:</p>
+<pre>document.getElementById("data-receita").value = hojeISO();
+document.getElementById("data-despesa").value = hojeISO();</pre>
+<p><strong>A l&oacute;gica:</strong> antes de registrar, validamos a data e passamos ela para <code>registrarTransacao</code>:</p>
+<pre>var data = document.getElementById("data-receita").value;
+
+if (!dataValida(data)) {
+  alert("Escolha uma data v&aacute;lida.");
+  return;
+}
+
+var transacao = registrarTransacao(descricao, valor, "receita", "", data);</pre>
+<p>E a transa&ccedil;&atilde;o passa a guardar o campo:</p>
+<pre>var transacao = { descricao: descricao, valor: valor, tipo: tipo, data: data };</pre>
+<p>Se <code>data</code> n&atilde;o vier (CSV antigo, Open Finance, chamada interna), a fun&ccedil;&atilde;o usa <code>hojeISO()</code> como fallback.</p>
+<p><strong>Teste:</strong> adicione uma receita com data de ontem. Ela deve aparecer no extrato com a data no formato <code>DD/MM/AAAA</code> e continuar l&aacute; ap&oacute;s o F5.</p>
+
+<h2>Microetapa 4 &mdash; Filtro de per&iacute;odo</h2>
+<p><strong>O HTML:</strong> uma barra acima da grade principal:</p>
+<pre>&lt;section class="card barra-filtro surgir"&gt;
+  &lt;div class="campo"&gt;
+    &lt;label for="filtro-mes"&gt;Per&iacute;odo&lt;/label&gt;
+    &lt;select id="filtro-mes"&gt;&lt;/select&gt;
+  &lt;/div&gt;
+  &lt;p class="dica" id="filtro-status"&gt;&lt;/p&gt;
+&lt;/section&gt;</pre>
+<p><strong>As op&ccedil;&otilde;es:</strong> o <code>&lt;select&gt;</code> come&ccedil;a vazio no HTML e &eacute; preenchido pelo JS. O m&ecirc;s atual sempre aparece, mesmo sem transa&ccedil;&otilde;es. Os meses existentes v&ecirc;m das datas das transa&ccedil;&otilde;es, sem repetir:</p>
+<pre>function atualizarOpcoesMes() {
+  var select = document.getElementById("filtro-mes");
+
+  if (!select) {
+    return;
+  }
+
+  var meses = {};
+  meses[mesAtual()] = true;
+
+  for (var i = 0; i &lt; transacoes.length; i++) {
+    var data = transacoes[i].data;
+
+    if (dataValida(data)) {
+      meses[data.slice(0, 7)] = true;
+    }
+  }
+
+  var listaMeses = Object.keys(meses).sort().reverse();
+  select.textContent = "";
+
+  var opcaoTodos = document.createElement("option");
+  opcaoTodos.value = "todos";
+  opcaoTodos.textContent = "Todos os per&iacute;odos";
+  select.appendChild(opcaoTodos);
+
+  for (var j = 0; j &lt; listaMeses.length; j++) {
+    var opcao = document.createElement("option");
+    opcao.value = listaMeses[j];
+    opcao.textContent = formatarMes(listaMeses[j]);
+    select.appendChild(opcao);
+  }
+
+  var existe = false;
+
+  for (var k = 0; k &lt; select.options.length; k++) {
+    if (select.options[k].value === filtroMes) {
+      existe = true;
+    }
+  }
+
+  if (!existe) {
+    filtroMes = mesAtual();
+  }
+
+  select.value = filtroMes;
+}</pre>
+<p><strong>Separar a lista do per&iacute;odo:</strong> <code>filter</code> cria uma lista nova s&oacute; com as transa&ccedil;&otilde;es do m&ecirc;s escolhido:</p>
+<pre>function transacoesDoPeriodo() {
+  if (filtroMes === "todos") {
+    return transacoes.slice();
+  }
+
+  return transacoes.filter(function (transacao) {
+    return transacao.data &amp;&amp; transacao.data.slice(0, 7) === filtroMes;
+  });
+}</pre>
+<p><strong>Trocar o filtro:</strong> o evento <code>change</code> do <code>&lt;select&gt;</code> atualiza a vari&aacute;vel e redesenha a tela:</p>
+<pre>document.getElementById("filtro-mes").addEventListener("change", function () {
+  filtroMes = this.value;
+  atualizarTela();
+});</pre>
+<p><strong>Conceitos novos:</strong> <code>Object.keys</code> (chaves de um objeto), <code>sort</code> + <code>reverse</code> (ordem decrescente), <code>filter</code> (lista filtrada) e compara&ccedil;&atilde;o de textos ISO.</p>
+<p><strong>Teste:</strong> crie transa&ccedil;&otilde;es em dois meses diferentes. O filtro deve abrir no m&ecirc;s atual; ao trocar para o outro m&ecirc;s, o extrato e os totais mudam; em "Todos os per&iacute;odos", tudo volta a aparecer.</p>
+
+<h2>Microetapa 5 &mdash; Resumo, extrato, categorias e metas do per&iacute;odo</h2>
+<p>Agora todas as listas recebem a mesma lista filtrada. A fun&ccedil;&atilde;o <code>atualizarTela</code> fica assim:</p>
+<pre>function atualizarTela() {
+  exibirSaldo();
+  salvarTransacoes();
+  atualizarOpcoesMes();
+
+  var transacoesPeriodo = transacoesDoPeriodo();
+
+  exibirTransacoes(transacoesPeriodo);
+  exibirResumo(transacoesPeriodo);
+  exibirCategorias(transacoesPeriodo);
+  exibirMetas(transacoesPeriodo);
+  atualizarStatusFiltro();
+}</pre>
+<p><strong>O que mudou em cada parte:</strong></p>
+<ul>
+  <li><strong>Resumo:</strong> mostra receitas, despesas e o novo <strong>Saldo do per&iacute;odo</strong> (<code>receitas &minus; despesas</code>), com verde ou vermelho.</li>
+  <li><strong>Extrato:</strong> mostra a data em cada item e ordena do mais recente para o mais antigo. Se o per&iacute;odo n&atilde;o tiver transa&ccedil;&otilde;es, aparece "Nenhuma transa&ccedil;&atilde;o neste per&iacute;odo."</li>
+  <li><strong>Gastos por categoria:</strong> calcula os totais s&oacute; com as despesas do per&iacute;odo. Sem despesas, aparece "Nenhuma despesa neste per&iacute;odo."</li>
+  <li><strong>Metas:</strong> o progresso usa o gasto do per&iacute;odo. O t&iacute;tulo muda para <strong>"Metas do m&ecirc;s"</strong> ou <strong>"Metas (acumulado)"</strong> quando o filtro &eacute; "Todos os per&iacute;odos".</li>
+  <li><strong>Saldo atual:</strong> continua sendo o total geral, de todas as transa&ccedil;&otilde;es. Ele n&atilde;o muda ao trocar o filtro; o que muda &eacute; o "Saldo do per&iacute;odo".</li>
+</ul>
+<p><strong>Ordena&ccedil;&atilde;o do extrato:</strong></p>
+<pre>var ordenadas = transacoesPeriodo.slice().reverse();
+ordenadas.sort(function (a, b) {
+  return (b.data || "").localeCompare(a.data || "");
+});</pre>
+<p>O <code>reverse()</code> antes do <code>sort()</code> faz com que, em datas iguais, a transa&ccedil;&atilde;o adicionada por &uacute;ltimo apare&ccedil;a primeiro. O <code>sort</code> &eacute; est&aacute;vel, ent&atilde;o a ordem se mant&eacute;m.</p>
+<p><strong>Remover meta:</strong> como o c&aacute;lculo agora depende do per&iacute;odo, o bot&atilde;o Remover chama <code>atualizarTela()</code> em vez de s&oacute; <code>exibirMetas()</code>:</p>
+<pre>remover.addEventListener("click", function () {
+  delete metas[this.dataset.categoria];
+  salvarMetas();
+  atualizarTela();
+});</pre>
+<p><strong>Teste:</strong> defina uma meta de Lazer de R$ 40, adicione R$ 50 de lazer no m&ecirc;s atual e R$ 100 no m&ecirc;s passado. No m&ecirc;s atual a meta deve estourar; no m&ecirc;s passado ela n&atilde;o deve considerar os R$ 50 do m&ecirc;s atual. Em "Todos", o gasto acumulado aparece.</p>
+
+<h2>Microetapa 6 &mdash; CSV e Open Finance com data</h2>
+<p><strong>CSV:</strong> o formato ganhou uma 5&ordf; coluna opcional com a data ISO:</p>
+<pre>descricao,valor,tipo,categoria,data
+Sal&aacute;rio,3000,receita,,2026-10-01
+Mercado,450.75,despesa,Alimenta&ccedil;&atilde;o,2026-10-05</pre>
+<p>A leitura ficou assim:</p>
+<pre>var data = (partes[4] || "").trim();
+
+if (!dataValida(data)) {
+  data = hojeISO();
+}
+
+var transacao = registrarTransacao(descricao, valor, tipo, categoria, data);</pre>
+<p>Se a coluna n&atilde;o existir ou tiver uma data inv&aacute;lida, a transa&ccedil;&atilde;o entra com a data de hoje &mdash; assim arquivos antigos continuam funcionando. O <code>exemplo-extrato.csv</code> foi atualizado com datas.</p>
+<p><strong>Open Finance:</strong> as movimenta&ccedil;&otilde;es simuladas tamb&eacute;m recebem a data de hoje:</p>
+<pre>var dataHoje = hojeISO();
+
+for (var i = 0; i &lt; movimentacoes.length; i++) {
+  var movimentacao = movimentacoes[i];
+  registrarTransacao(movimentacao.descricao, movimentacao.valor, movimentacao.tipo, movimentacao.categoria, dataHoje);
+}</pre>
+<p><strong>Detalhe de usabilidade:</strong> se o filtro n&atilde;o estiver em "Todos os per&iacute;odos", depois de uma importa&ccedil;&atilde;o o app muda para o m&ecirc;s da &uacute;ltima transa&ccedil;&atilde;o importada; no Open Finance, muda para o m&ecirc;s atual. Assim voc&ecirc; v&ecirc; o que acabou de entrar.</p>
+<p><strong>Teste:</strong> importe o <code>exemplo-extrato.csv</code>, confira as datas no extrato e teste um arquivo sem a coluna de data (deve usar hoje).</p>
+
+<h2>Estilos e detalhes</h2>
+<ul>
+  <li><strong>Barra de filtro:</strong> <code>.barra-filtro</code> usa <code>display: flex</code>, alinha os campos e vira coluna no celular.</li>
+  <li><strong>Calend&aacute;rio no tema escuro:</strong> <code>color-scheme: dark</code> nos inputs faz o &iacute;cone nativo do seletor de data aparecer corretamente.</li>
+  <li><strong>Estados vazios:</strong> <code>.lista-vazia</code> mostra uma mensagem com borda tracejada quando n&atilde;o h&aacute; transa&ccedil;&otilde;es ou despesas no per&iacute;odo.</li>
+  <li><strong>Data no extrato:</strong> o texto "Despesa &bull; 25/10/2026 &bull; Alimenta&ccedil;&atilde;o" mant&eacute;m o padr&atilde;o em fonte mono.</li>
+</ul>
+<p><strong>Li&ccedil;&atilde;o:</strong> a data &eacute; o <strong>eixo</strong> do controle financeiro. Sem ela, os n&uacute;meros s&atilde;o um acumulado; com ela, d&aacute; para responder "como foi este m&ecirc;s?". Filtrar &eacute; separar uma lista maior em listas menores, e a migra&ccedil;&atilde;o garante que o hist&oacute;rico antigo n&atilde;o seja perdido quando o formato muda.</p>
+
+<h1 class="pagebreak">FASE 9 &mdash; EDITAR E EXCLUIR TRANSA&Ccedil;&Otilde;ES</h1>
+<p>At&eacute; aqui o extrato era s&oacute; leitura: para corrigir um valor errado ou apagar um lan&ccedil;amento, n&atilde;o havia caminho dentro do app. Nesta fase cada transa&ccedil;&atilde;o ganha <strong>a&ccedil;&otilde;es</strong> de Editar e Excluir, e o saldo &eacute; recalculado corretamente.</p>
+
+<h2>Microetapa 1 &mdash; Ids est&aacute;veis e migra&ccedil;&atilde;o</h2>
+<p><strong>O problema:</strong> o extrato &eacute; filtrado por m&ecirc;s e ordenado por data. Se us&aacute;ssemos a <strong>posi&ccedil;&atilde;o</strong> da transa&ccedil;&atilde;o na lista para identific&aacute;-la, essa posi&ccedil;&atilde;o mudaria ao trocar o filtro, ordenar ou excluir. O bot&atilde;o Editar poderia abrir a transa&ccedil;&atilde;o errada.</p>
+<p><strong>A solu&ccedil;&atilde;o:</strong> cada transa&ccedil;&atilde;o recebe um <strong>id est&aacute;vel</strong>, um texto &uacute;nico que n&atilde;o muda:</p>
+<pre>function criarId() {
+  return "t_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}</pre>
+<ul>
+  <li><code>Date.now()</code> d&aacute; o hor&aacute;rio em milissegundos; <code>toString(36)</code> compacta o n&uacute;mero usando letras e d&iacute;gitos.</li>
+  <li><code>Math.random()</code> + <code>slice(2, 8)</code> acrescenta seis caracteres aleat&oacute;rios para evitar colis&atilde;o quando duas transa&ccedil;&otilde;es s&atilde;o criadas no mesmo milissegundo.</li>
+  <li>O prefixo <code>"t_"</code> deixa claro que &eacute; o id de uma transa&ccedil;&atilde;o.</li>
+</ul>
+<p>Ao registrar, o id entra no objeto:</p>
+<pre>var transacao = {
+  id: criarId(),
+  descricao: descricao,
+  valor: valor,
+  tipo: tipo,
+  data: data
+};</pre>
+<p><strong>Buscar por id:</strong> em vez de procurar pela posi&ccedil;&atilde;o, percorremos a lista e devolvemos o &iacute;ndice de quem tem o id procurado:</p>
+<pre>function encontrarIndiceTransacao(id) {
+  for (var i = 0; i &lt; transacoes.length; i++) {
+    if (transacoes[i].id === id) {
+      return i;
+    }
+  }
+
+  return -1;
+}</pre>
+<p>O <code>-1</code> &eacute; o c&oacute;digo combinado para "n&atilde;o encontrei".</p>
+<p><strong>Migra&ccedil;&atilde;o:</strong> transa&ccedil;&otilde;es salvas antes desta fase n&atilde;o t&ecirc;m id. Assim como fizemos com as datas, corrigimos uma &uacute;nica vez:</p>
+<pre>function migrarIdsAntigos() {
+  var mudou = false;
+
+  for (var i = 0; i &lt; transacoes.length; i++) {
+    if (!transacoes[i].id) {
+      transacoes[i].id = criarId();
+      mudou = true;
+    }
+  }
+
+  if (mudou) {
+    salvarTransacoes();
+  }
+}
+
+var filtroMes = mesAtual();
+var transacaoEditandoId = null;
+var transacaoEditandoTipo = null;
+migrarDatasAntigas();
+migrarIdsAntigos();</pre>
+<p><strong>Teste:</strong> recarregue o app com dados antigos e confira no localStorage que todas as transa&ccedil;&otilde;es ganharam um <code>id</code> diferente. Recarregue de novo: os ids devem continuar os mesmos.</p>
+
+<h2>Microetapa 2 &mdash; Bot&otilde;es de a&ccedil;&atilde;o no extrato</h2>
+<p>Cada item do extrato agora cria dois bot&otilde;es:</p>
+<pre>var editar = document.createElement("button");
+editar.type = "button";
+editar.className = "btn-acao";
+editar.textContent = "Editar";
+editar.dataset.id = transacao.id;
+editar.title = "Editar " + transacao.descricao;
+
+editar.addEventListener("click", function () {
+  iniciarEdicao(this.dataset.id);
+});
+
+var excluir = document.createElement("button");
+excluir.type = "button";
+excluir.className = "btn-acao btn-acao-perigo";
+excluir.textContent = "Excluir";
+excluir.dataset.id = transacao.id;
+excluir.title = "Excluir " + transacao.descricao;
+
+excluir.addEventListener("click", function () {
+  excluirTransacao(this.dataset.id);
+});</pre>
+<p><strong>Por que <code>this.dataset.id</code>?</strong> Dentro do listener, <code>this</code> &eacute; o bot&atilde;o que foi clicado. O <code>dataset</code> l&ecirc; o atributo <code>data-id</code> que guardamos nele. Se us&aacute;ssemos a vari&aacute;vel <code>transacao</code> do la&ccedil;o, todos os bot&otilde;es apontariam para a &uacute;ltima transa&ccedil;&atilde;o &mdash; um erro cl&aacute;ssico de closures.</p>
+<p><strong>Agrupando o lado direito:</strong> o valor e os bot&otilde;es ficam juntos em uma coluna:</p>
+<pre>var acoes = document.createElement("div");
+acoes.className = "transacao-acoes";
+acoes.appendChild(editar);
+acoes.appendChild(excluir);
+
+var lado = document.createElement("div");
+lado.className = "transacao-lado";
+lado.appendChild(valor);
+lado.appendChild(acoes);
+
+item.appendChild(info);
+item.appendChild(lado);</pre>
+<p><strong>Teste:</strong> cada linha do extrato deve mostrar Editar e Excluir. Troque o filtro de m&ecirc;s: os bot&otilde;es continuam abrindo a transa&ccedil;&atilde;o certa.</p>
+
+<h2>Microetapa 3 &mdash; Editar nos formul&aacute;rios</h2>
+<p><strong>O estado da edi&ccedil;&atilde;o:</strong> duas vari&aacute;veis dizem se estamos criando ou atualizando:</p>
+<pre>var transacaoEditandoId = null;
+var transacaoEditandoTipo = null;</pre>
+<ul>
+  <li><code>transacaoEditandoId</code> guarda o id da transa&ccedil;&atilde;o em edi&ccedil;&atilde;o.</li>
+  <li><code>transacaoEditandoTipo</code> guarda <code>"receita"</code> ou <code>"despesa"</code>, para usar o formul&aacute;rio certo.</li>
+</ul>
+<p><strong>Come&ccedil;ar a edi&ccedil;&atilde;o:</strong> encontramos a transa&ccedil;&atilde;o, preenchemos o formul&aacute;rio correspondente e mudamos os textos:</p>
+<pre>function iniciarEdicao(id) {
+  var indice = encontrarIndiceTransacao(id);
+
+  if (indice === -1) {
+    return;
+  }
+
+  cancelarEdicao();
+
+  var transacao = transacoes[indice];
+  transacaoEditandoId = id;
+  transacaoEditandoTipo = ehDespesa(transacao) ? "despesa" : "receita";
+
+  if (transacaoEditandoTipo === "despesa") {
+    document.getElementById("descricao-despesa").value = transacao.descricao;
+    document.getElementById("valor-despesa").value = transacao.valor;
+    document.getElementById("categoria-despesa").value = transacao.categoria || "Outros";
+    document.getElementById("data-despesa").value = transacao.data;
+    document.getElementById("titulo-form-despesa").textContent = "Editar despesa";
+    document.getElementById("btn-despesa").textContent = "Salvar altera&ccedil;&otilde;es";
+    document.getElementById("cancelar-despesa").hidden = false;
+    document.getElementById("card-despesa").classList.add("editando");
+    document.getElementById("descricao-despesa").focus();
+  } else {
+    document.getElementById("descricao").value = transacao.descricao;
+    document.getElementById("valor").value = transacao.valor;
+    document.getElementById("data-receita").value = transacao.data;
+    document.getElementById("titulo-form-receita").textContent = "Editar receita";
+    document.getElementById("btn-receita").textContent = "Salvar altera&ccedil;&otilde;es";
+    document.getElementById("cancelar-receita").hidden = false;
+    document.getElementById("card-receita").classList.add("editando");
+    document.getElementById("descricao").focus();
+  }
+}</pre>
+<p>O c&oacute;digo real tamb&eacute;m valida a categoria e a data antes de preencher. Se a categoria n&atilde;o existir no <code>&lt;select&gt;</code>, usa "Outros"; se a data estiver inv&aacute;lida, usa hoje.</p>
+<p><strong>Cancelar:</strong> limpamos o formul&aacute;rio que estava em edi&ccedil;&atilde;o, restauramos os textos e escondemos o bot&atilde;o de cancelar:</p>
+<pre>function cancelarEdicao() {
+  var tipo = transacaoEditandoTipo;
+  transacaoEditandoId = null;
+  transacaoEditandoTipo = null;
+
+  if (tipo === "receita") {
+    limparEdicaoReceita();
+  } else if (tipo === "despesa") {
+    limparEdicaoDespesa();
+  }
+}</pre>
+<p><code>limparEdicaoReceita</code> e <code>limparEdicaoDespesa</code> chamam <code>form.reset()</code>, rep&otilde;em a data para hoje, voltam o t&iacute;tulo para "Adicionar..." e removem a classe <code>editando</code>. S&oacute; o formul&aacute;rio da edi&ccedil;&atilde;o atual &eacute; limpo; o outro mant&eacute;m o que o usu&aacute;rio digitou.</p>
+<p><strong>Atualizar de verdade:</strong> antes de mudar, desfazemos o efeito antigo no saldo; depois aplicamos o novo:</p>
+<pre>function atualizarTransacao(id, descricao, valor, tipo, categoria, data) {
+  var indice = encontrarIndiceTransacao(id);
+
+  if (indice === -1) {
+    return null;
+  }
+
+  if (!dataValida(data)) {
+    data = hojeISO();
+  }
+
+  var transacao = transacoes[indice];
+
+  if (ehDespesa(transacao)) {
+    saldo = saldo + transacao.valor;
+  } else {
+    saldo = saldo - transacao.valor;
+  }
+
+  transacao.descricao = descricao;
+  transacao.valor = valor;
+  transacao.tipo = tipo;
+  transacao.data = data;
+
+  if (categoria) {
+    transacao.categoria = categoria;
+  } else {
+    delete transacao.categoria;
+  }
+
+  if (ehDespesa(transacao)) {
+    saldo = saldo - valor;
+  } else {
+    saldo = saldo + valor;
+  }
+
+  return transacao;
+}</pre>
+<p>O <code>id</code> n&atilde;o muda. Se o valor era 200 e virou 300 em uma despesa, o saldo recebe 200 de volta e perde 300: a diferen&ccedil;a de 100 &eacute; aplicada uma &uacute;nica vez.</p>
+<p><strong>No submit,</strong> escolhemos entre atualizar e criar:</p>
+<pre>var transacao;
+
+if (transacaoEditandoId &amp;&amp; transacaoEditandoTipo === "receita") {
+  transacao = atualizarTransacao(transacaoEditandoId, descricao, valor, "receita", "", data);
+} else {
+  transacao = registrarTransacao(descricao, valor, "receita", "", data);
+}
+
+if (transacao &amp;&amp; filtroMes !== "todos") {
+  filtroMes = transacao.data.slice(0, 7);
+}
+
+cancelarEdicao();
+atualizarTela();</pre>
+<p>A verifica&ccedil;&atilde;o do <strong>tipo</strong> evita um bug: se voc&ecirc; estiver editando uma receita e enviar o formul&aacute;rio de despesa, o app cria uma despesa nova em vez de transformar a receita. Nesse caso, <code>cancelarEdicao()</code> encerra a edi&ccedil;&atilde;o antiga.</p>
+<p><strong>Teste:</strong> edite uma despesa de 200 para 300. O total de despesas e o saldo do per&iacute;odo devem subir 100, e o saldo atual deve cair 100. Mude a data para outro m&ecirc;s: o filtro deve acompanhar o novo m&ecirc;s. Clique em Cancelar depois de digitar: nada deve ser salvo.</p>
+
+<h2>Microetapa 4 &mdash; Excluir com confirma&ccedil;&atilde;o</h2>
+<p>Excluir &eacute; irrevers&iacute;vel, ent&atilde;o pedimos confirma&ccedil;&atilde;o:</p>
+<pre>function excluirTransacao(id) {
+  var indice = encontrarIndiceTransacao(id);
+
+  if (indice === -1) {
+    return;
+  }
+
+  var transacao = transacoes[indice];
+
+  if (!confirm('Excluir "' + transacao.descricao + '"? Voc&ecirc; pode desfazer nos pr&oacute;ximos 6 segundos.')) {
+    return;
+  }
+
+  if (ehDespesa(transacao)) {
+    saldo = saldo + transacao.valor;
+  } else {
+    saldo = saldo - transacao.valor;
+  }
+
+  transacoes.splice(indice, 1);
+
+  if (transacaoEditandoId === id) {
+    cancelarEdicao();
+  }
+
+  atualizarTela();
+}</pre>
+<ul>
+  <li><strong><code>confirm</code></strong> devolve <code>true</code> para OK e <code>false</code> para Cancelar. O <code>!</code> inverte: se o usu&aacute;rio cancelar, sa&iacute;mos sem fazer nada.</li>
+  <li><strong><code>splice(indice, 1)</code></strong> remove um item a partir do &iacute;ndice.</li>
+  <li><strong>Saldo:</strong> uma despesa exclu&iacute;da devolve o valor ao saldo; uma receita exclu&iacute;da retira o valor.</li>
+  <li>Se a transa&ccedil;&atilde;o exclu&iacute;da era a que estava em edi&ccedil;&atilde;o, o formul&aacute;rio &eacute; limpo.</li>
+</ul>
+<p><strong>Teste:</strong> exclua uma despesa e confirme que o saldo aumentou. Cancele a confirma&ccedil;&atilde;o de outra exclus&atilde;o e veja que nada mudou. Exclua uma receita e confirme que o saldo diminuiu.</p>
+
+<h2>Estilos e detalhes</h2>
+<ul>
+  <li><strong>A&ccedil;&otilde;es:</strong> <code>.btn-acao</code> usa fonte mono, borda discreta e <code>text-transform: uppercase</code>; <code>.btn-acao-perigo:hover</code> fica vermelho.</li>
+  <li><strong>Layout:</strong> <code>.transacao-lado</code> agrupa valor e bot&otilde;es; no celular ele ocupa a largura toda.</li>
+  <li><strong>Edi&ccedil;&atilde;o:</strong> <code>.card.editando</code> destaca o cart&atilde;o com a cor laranja.</li>
+  <li><strong>Cancelar:</strong> o bot&atilde;o come&ccedil;a com o atributo <code>hidden</code> e o CSS <code>[hidden] { display: none !important; }</code> garante que ele n&atilde;o apare&ccedil;a.</li>
+  <li><strong>Formul&aacute;rios:</strong> <code>.form-acoes</code> alinha o bot&atilde;o principal e o de cancelar.</li>
+</ul>
+<p><strong>Li&ccedil;&atilde;o:</strong> para editar ou excluir, o programa precisa <strong>encontrar</strong> o item certo. Posi&ccedil;&otilde;es mudam; <strong>ids est&aacute;veis</strong> n&atilde;o. Al&eacute;m disso, editar n&atilde;o &eacute; s&oacute; trocar um texto: &eacute; desfazer o efeito antigo, aplicar o novo e salvar &mdash; por isso o saldo &eacute; recalculado em duas etapas.</p>
+
+<h1 class="pagebreak">FASE 10 &mdash; DESFAZER EXCLUS&Atilde;O</h1>
+<p>Na Fase 9, excluir era definitivo: um clique errado apagava a transa&ccedil;&atilde;o para sempre. Nesta fase, depois de excluir, aparece um <strong>aviso tempor&aacute;rio</strong> com o bot&atilde;o <strong>Desfazer</strong>. Ele guarda a transa&ccedil;&atilde;o e o lugar de onde ela saiu.</p>
+
+<h2>Microetapa 1 &mdash; Guardar a &uacute;ltima exclus&atilde;o e mostrar o aviso</h2>
+<p>Precisamos de tr&ecirc;s informa&ccedil;&otilde;es:</p>
+<pre>var exclusaoPendente = null;
+var temporizadorExclusao = null;
+var tempoAvisoExclusao = 6000;</pre>
+<ul>
+  <li><code>exclusaoPendente</code> guarda <code>{ transacao, indice }</code> da &uacute;ltima exclus&atilde;o.</li>
+  <li><code>temporizadorExclusao</code> guarda o id do <code>setTimeout</code>, para poder cancelar.</li>
+  <li><code>tempoAvisoExclusao</code> &eacute; o tempo em milissegundos: 6000 = 6 segundos.</li>
+</ul>
+<p><strong>O aviso no HTML</strong> fica fora do <code>&lt;main&gt;</code>, para n&atilde;o interferir no layout:</p>
+<pre>&lt;div id="aviso-exclusao" class="aviso-exclusao" role="status" aria-live="polite" aria-atomic="true" hidden&gt;
+  &lt;span id="aviso-exclusao-texto"&gt;&lt;/span&gt;
+  &lt;button type="button" id="btn-desfazer" class="btn-acao"&gt;Desfazer&lt;/button&gt;
+&lt;/div&gt;</pre>
+<ul>
+  <li><code>role="status"</code> e <code>aria-live="polite"</code> fazem leitores de tela anunciarem o aviso.</li>
+  <li><code>aria-atomic="true"</code> l&ecirc; o texto inteiro, n&atilde;o s&oacute; o peda&ccedil;o que mudou.</li>
+  <li><code>hidden</code> esconde o aviso at&eacute; a primeira exclus&atilde;o.</li>
+</ul>
+<p><strong>Mostrar e esconder:</strong></p>
+<pre>function ocultarAvisoExclusao() {
+  var aviso = document.getElementById("aviso-exclusao");
+
+  if (temporizadorExclusao !== null) {
+    clearTimeout(temporizadorExclusao);
+    temporizadorExclusao = null;
+  }
+
+  exclusaoPendente = null;
+
+  if (aviso) {
+    aviso.hidden = true;
+  }
+}
+
+function mostrarAvisoExclusao(transacao, indice) {
+  ocultarAvisoExclusao();
+
+  var aviso = document.getElementById("aviso-exclusao");
+  var texto = document.getElementById("aviso-exclusao-texto");
+
+  if (!aviso || !texto) {
+    return;
+  }
+
+  exclusaoPendente = { transacao: transacao, indice: indice };
+
+  var tipo = ehDespesa(transacao) ? "Despesa" : "Receita";
+  var descricao = transacao.descricao || "Sem descri&ccedil;&atilde;o";
+  texto.textContent = tipo + ' "' + descricao + '" exclu&iacute;da.';
+  aviso.hidden = false;
+
+  temporizadorExclusao = setTimeout(function () {
+    ocultarAvisoExclusao();
+  }, tempoAvisoExclusao);
+}</pre>
+<p><code>mostrarAvisoExclusao</code> come&ccedil;a chamando <code>ocultarAvisoExclusao()</code>: se j&aacute; havia um aviso, ele e o temporizador antigo s&atilde;o descartados antes de guardar a nova exclus&atilde;o.</p>
+<p><strong>Ligar a exclus&atilde;o ao aviso:</strong> em <code>excluirTransacao</code>, depois de <code>atualizarTela()</code>:</p>
+<pre>atualizarTela();
+mostrarAvisoExclusao(transacao, indice);</pre>
+<p>O <code>indice</code> foi capturado antes do <code>splice</code>. A transa&ccedil;&atilde;o continua sendo um objeto v&aacute;lido na mem&oacute;ria, mesmo depois de sair do array.</p>
+<p><strong>Teste:</strong> ao excluir, o aviso deve aparecer no canto inferior direito com o tipo, a descri&ccedil;&atilde;o e o bot&atilde;o Desfazer.</p>
+
+<h2>Microetapa 2 &mdash; Restaurar a transa&ccedil;&atilde;o e o saldo</h2>
+<p>Desfazer &eacute; o caminho inverso da exclus&atilde;o:</p>
+<pre>function desfazerExclusao() {
+  if (!exclusaoPendente) {
+    return;
+  }
+
+  var pendente = exclusaoPendente;
+  ocultarAvisoExclusao();
+
+  if (encontrarIndiceTransacao(pendente.transacao.id) !== -1) {
+    return;
+  }
+
+  if (ehDespesa(pendente.transacao)) {
+    saldo = saldo - pendente.transacao.valor;
+  } else {
+    saldo = saldo + pendente.transacao.valor;
+  }
+
+  var indice = Math.max(0, Math.min(pendente.indice, transacoes.length));
+  transacoes.splice(indice, 0, pendente.transacao);
+
+  if (filtroMes !== "todos" &amp;&amp; dataValida(pendente.transacao.data)) {
+    filtroMes = pendente.transacao.data.slice(0, 7);
+  }
+
+  atualizarTela();
+}</pre>
+<p>Passo a passo:</p>
+<ol>
+  <li>Guardamos <code>pendente</code> antes de limpar o estado.</li>
+  <li>Se o id j&aacute; estiver na lista, n&atilde;o fazemos nada (evita duplicar).</li>
+  <li><strong>Saldo:</strong> uma despesa exclu&iacute;da havia somado o valor; desfazer subtrai. Uma receita exclu&iacute;da havia subtra&iacute;do; desfazer soma.</li>
+  <li><code>Math.max(0, Math.min(indice, transacoes.length))</code> protege contra &iacute;ndices fora dos limites.</li>
+  <li><code>splice(indice, 0, transacao)</code> <strong>insere</strong> sem remover ningu&eacute;m.</li>
+  <li>Se o filtro n&atilde;o for "Todos", ele volta para o m&ecirc;s da transa&ccedil;&atilde;o restaurada.</li>
+  <li><code>atualizarTela()</code> redesenha tudo e salva no localStorage.</li>
+</ol>
+<p><strong>O bot&atilde;o:</strong> no fim do <code>app.js</code>:</p>
+<pre>document.getElementById("btn-desfazer").addEventListener("click", function () {
+  desfazerExclusao();
+});</pre>
+<p><strong>Teste:</strong> exclua uma despesa de R$ 300, clique em Desfazer e confira que ela volta para a mesma posi&ccedil;&atilde;o, o saldo diminui R$ 300 e o resumo do per&iacute;odo volta ao valor anterior.</p>
+
+<h2>Microetapa 3 &mdash; Temporizador e exclus&otilde;es consecutivas</h2>
+<p>O aviso n&atilde;o pode ficar na tela para sempre. O <code>setTimeout</code> agenda o fechamento:</p>
+<pre>temporizadorExclusao = setTimeout(function () {
+  ocultarAvisoExclusao();
+}, tempoAvisoExclusao);</pre>
+<p>Quando o tempo acaba, <code>ocultarAvisoExclusao</code> limpa o timer, apaga <code>exclusaoPendente</code> e esconde o aviso. A exclus&atilde;o continua valendo &mdash; s&oacute; o <strong>desfazer</strong> deixa de existir.</p>
+<p>Se o usu&aacute;rio clicar em Desfazer antes, <code>ocultarAvisoExclusao</code> chama <code>clearTimeout(temporizadorExclusao)</code> e cancela o fechamento agendado.</p>
+<p><strong>Duas exclus&otilde;es seguidas:</strong> a segunda chama <code>ocultarAvisoExclusao()</code> e substitui o aviso. S&oacute; a <strong>&uacute;ltima</strong> exclus&atilde;o pode ser desfeita. Isso evita uma fila complicada de desfazer e deixa o comportamento previs&iacute;vel.</p>
+<p><strong>Cancelar a confirma&ccedil;&atilde;o:</strong> se o usu&aacute;rio clicar em Excluir e depois em Cancelar no <code>confirm</code>, <code>excluirTransacao</code> retorna antes de mexer na lista. O aviso anterior continua intacto, com o temporizador ainda correndo.</p>
+<p><strong>Recarregar a p&aacute;gina:</strong> o estado fica s&oacute; na mem&oacute;ria. Ao recarregar, o aviso some e a exclus&atilde;o j&aacute; feita permanece. Para um "lixo" permanente seria preciso guardar as exclus&otilde;es no localStorage.</p>
+<p><strong>Teste:</strong> exclua uma transa&ccedil;&atilde;o, espere 6 segundos e veja o aviso sumir. Exclua duas seguidas: apenas a segunda deve voltar ao clicar em Desfazer.</p>
+
+<h2>Microetapa 4 &mdash; Filtro, estilos, acessibilidade e testes</h2>
+<ul>
+  <li><strong>Filtro:</strong> ao desfazer, o app muda para o m&ecirc;s da transa&ccedil;&atilde;o (exceto em "Todos os per&iacute;odos"). Isso importa quando a exclus&atilde;o do &uacute;ltimo item de um m&ecirc;s faz o filtro voltar para o m&ecirc;s atual.</li>
+  <li><strong>Aviso fixo:</strong> <code>.aviso-exclusao</code> usa <code>position: fixed</code>, canto inferior direito, borda laranja e <code>z-index</code> para ficar acima do conte&uacute;do.</li>
+  <li><strong>Mobile:</strong> em telas menores, o aviso ocupa a largura toda com <code>left</code> e <code>right</code> de 16px.</li>
+  <li><strong>Anima&ccedil;&atilde;o:</strong> <code>@keyframes aviso-entrar</code> faz o aviso subir suavemente; <code>prefers-reduced-motion</code> desliga anima&ccedil;&otilde;es.</li>
+  <li><strong>Acessibilidade:</strong> <code>role="status"</code> e <code>aria-live="polite"</code> avisam sem interromper o usu&aacute;rio.</li>
+</ul>
+<p><strong>Teste do temporizador sem esperar 6 segundos:</strong> nos testes de integra&ccedil;&atilde;o, substitu&iacute;mos <code>window.setTimeout</code> por uma fun&ccedil;&atilde;o que guarda o callback, fazemos a exclus&atilde;o e chamamos o callback manualmente. Assim o teste &eacute; r&aacute;pido e determin&iacute;stico.</p>
+<p><strong>Li&ccedil;&atilde;o:</strong> desfazer exige guardar um <strong>snapshot</strong> do que foi removido (o objeto e a posi&ccedil;&atilde;o) e inverter a opera&ccedil;&atilde;o no saldo. O temporizador transforma uma a&ccedil;&atilde;o destrutiva em uma decis&atilde;o revers&iacute;vel por alguns segundos &mdash; um padr&atilde;o comum em e-mails e editores.</p>
+
+<h1 class="pagebreak">FASE 11 &mdash; EXPORTAR RELAT&Oacute;RIO EM CSV</h1>
+<p>At&eacute; aqui os dados entravam no app (formul&aacute;rios, CSV e Open Finance simulado), mas n&atilde;o sa&iacute;am. Nesta &uacute;ltima fase vamos gerar um <strong>relat&oacute;rio em CSV</strong> das transa&ccedil;&otilde;es do per&iacute;odo selecionado e baix&aacute;-lo no navegador. O formato &eacute; id&ecirc;ntico ao da importa&ccedil;&atilde;o &mdash; <code>descricao,valor,tipo,categoria,data</code> &mdash; para que o arquivo exportado possa ser importado de volta.</p>
+
+<h2>Microetapa 1 &mdash; Bot&atilde;o de exporta&ccedil;&atilde;o e status</h2>
+<p><strong>Objetivo:</strong> acrescentar um cart&atilde;o no <code>app.html</code>, logo abaixo do card de importa&ccedil;&atilde;o:</p>
+<pre>&lt;section class="card surgir surgir-3"&gt;
+  &lt;h2&gt;Exportar relat&oacute;rio (CSV)&lt;/h2&gt;
+  &lt;p class="dica"&gt;Baixe as transa&ccedil;&otilde;es do per&iacute;odo selecionado em um arquivo compat&iacute;vel com a importa&ccedil;&atilde;o.&lt;/p&gt;
+  &lt;button type="button" id="btn-exportar" class="btn-principal"&gt;Exportar CSV&lt;/button&gt;
+  &lt;p id="exportar-status" class="status-texto"&gt;&lt;/p&gt;
+&lt;/section&gt;</pre>
+<ul>
+  <li><code>type="button"</code> evita que o bot&atilde;o envie algum formul&aacute;rio.</li>
+  <li><code>status-texto</code> &eacute; a mesma classe usada no Open Finance: mostramos quantas linhas foram exportadas, ou avisamos que o per&iacute;odo est&aacute; vazio.</li>
+  <li>Nenhum CSS novo &eacute; necess&aacute;rio: reaproveitamos os componentes j&aacute; existentes.</li>
+</ul>
+<p>No <code>app.js</code>, ligamos o bot&atilde;o &agrave; fun&ccedil;&atilde;o:</p>
+<pre>document.getElementById("btn-exportar").addEventListener("click", exportarRelatorio);</pre>
+<p><strong>Teste:</strong> clique em <strong>Exportar CSV</strong> e confirme que o status aparece. Naquele ponto do tutorial, a fun&ccedil;&atilde;o ainda seria criada na pr&oacute;xima etapa.</p>
+
+<h2>Microetapa 2 &mdash; Montando o CSV (escapar c&eacute;lulas e BOM)</h2>
+<p>Um CSV separa colunas por v&iacute;rgula. Se a descri&ccedil;&atilde;o contiver uma v&iacute;rgula, aspas ou quebra de linha, o arquivo quebra. A solu&ccedil;&atilde;o &eacute; colocar a c&eacute;lula entre aspas duplas e trocar cada aspas interna por duas aspas:</p>
+<pre>function escaparCSV(valor) {
+  var texto = String(valor === undefined || valor === null ? "" : valor);
+
+  if (/[",\r\n]/.test(texto)) {
+    return '"' + texto.replace(/"/g, '""') + '"';
+  }
+
+  return texto;
+}
+
+function linhaCSV(campos) {
+  var colunas = [];
+
+  for (var i = 0; i &lt; campos.length; i++) {
+    colunas.push(escaparCSV(campos[i]));
+  }
+
+  return colunas.join(",");
+}</pre>
+<p>Exemplo: <code>Aluguel "centro", 1.200</code> vira <code>"Aluguel ""centro"", 1.200"</code> &mdash; uma &uacute;nica c&eacute;lula.</p>
+<p>Agora montamos as linhas a partir de <code>transacoesDoPeriodo()</code>, que j&aacute; respeita o filtro de m&ecirc;s:</p>
+<pre>var ordenadas = transacoesPeriodo.slice().sort(function (a, b) {
+  return (a.data || "").localeCompare(b.data || "");
+});
+
+var linhas = ["descricao,valor,tipo,categoria,data"];
+
+for (var i = 0; i &lt; ordenadas.length; i++) {
+  var transacao = ordenadas[i];
+  linhas.push(linhaCSV([
+    transacao.descricao,
+    Number(transacao.valor).toFixed(2),
+    transacao.tipo,
+    transacao.categoria || "",
+    transacao.data
+  ]));
+}
+
+var conteudo = "\uFEFF" + linhas.join("\r\n") + "\r\n";</pre>
+<ul>
+  <li><code>slice()</code> faz uma c&oacute;pia antes de <code>sort()</code>, para n&atilde;o reordenar o array original.</li>
+  <li><code>Number(valor).toFixed(2)</code> mant&eacute;m duas casas decimais com ponto, o mesmo que <code>importarCSV</code> entende.</li>
+  <li><code>"\uFEFF"</code> &eacute; o <strong>BOM UTF-8</strong>: um caractere invis&iacute;vel no come&ccedil;o que faz o Excel abrir <code>&ccedil;</code>, <code>&atilde;</code> e <code>&eacute;</code> corretamente. <code>\r\n</code> &eacute; a quebra de linha padr&atilde;o de CSV no Windows.</li>
+</ul>
+<p><strong>Teste:</strong> com duas transa&ccedil;&otilde;es no per&iacute;odo, <code>linhas</code> deve ter tr&ecirc;s posi&ccedil;&otilde;es: o cabe&ccedil;alho e as duas transa&ccedil;&otilde;es.</p>
+
+<h2>Microetapa 3 &mdash; Baixando o arquivo com Blob</h2>
+<p>O navegador consegue criar um arquivo apenas com o que j&aacute; temos na mem&oacute;ria. Um <code>Blob</code> embrulha o texto, <code>URL.createObjectURL</code> cria um endere&ccedil;o tempor&aacute;rio e um link com <code>download</code> dispara o salvamento:</p>
+<pre>function exportarRelatorio() {
+  var status = document.getElementById("exportar-status");
+  var transacoesPeriodo = transacoesDoPeriodo();
+
+  if (transacoesPeriodo.length === 0) {
+    status.textContent = "Nenhuma transação no período para exportar.";
+    return;
+  }
+
+  var ordenadas = transacoesPeriodo.slice().sort(function (a, b) {
+    return (a.data || "").localeCompare(b.data || "");
+  });
+
+  var linhas = ["descricao,valor,tipo,categoria,data"];
+
+  for (var i = 0; i &lt; ordenadas.length; i++) {
+    var transacao = ordenadas[i];
+    linhas.push(linhaCSV([
+      transacao.descricao,
+      Number(transacao.valor).toFixed(2),
+      transacao.tipo,
+      transacao.categoria || "",
+      transacao.data
+    ]));
+  }
+
+  var conteudo = "\uFEFF" + linhas.join("\r\n") + "\r\n";
+  var blob = new Blob([conteudo], { type: "text/csv;charset=utf-8;" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+
+  link.href = url;
+  link.download = "relatorio-" + (filtroMes === "todos" ? "todos" : filtroMes) + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  status.textContent = ordenadas.length + " transação(ões) exportada(s) em " + link.download + ".";
+}</pre>
+<ol>
+  <li><code>Blob([...], { type: "text/csv;charset=utf-8;" })</code> cria o arquivo em mem&oacute;ria.</li>
+  <li><code>URL.createObjectURL(blob)</code> devolve uma URL tempor&aacute;ria (<code>blob:http://...</code>).</li>
+  <li>Criamos um <code>&lt;a&gt;</code> invis&iacute;vel, apontamos para essa URL e definimos <code>download</code> com o nome <code>relatorio-2026-10.csv</code> (ou <code>relatorio-todos.csv</code>).</li>
+  <li><code>link.click()</code> simula o clique; o link &eacute; removido do DOM em seguida.</li>
+  <li><code>URL.revokeObjectURL(url)</code> libera a mem&oacute;ria da URL tempor&aacute;ria.</li>
+</ol>
+<p>Nada &eacute; enviado para a internet: o arquivo &eacute; montado e salvo inteiramente no seu computador.</p>
+<p><strong>Ajuste na importa&ccedil;&atilde;o:</strong> o <code>importarCSV</code> da Fase 5 usava <code>linha.split(",")</code> e quebraria uma descri&ccedil;&atilde;o como <code>Aluguel "centro", 1.200</code> em duas colunas. Para fechar o ciclo, trocamos essa linha por <code>dividirLinhaCSV(linha)</code> e retiramos o BOM do in&iacute;cio do arquivo com <code>texto.replace(/^\uFEFF/, "")</code>:</p>
+<pre>function dividirLinhaCSV(linha) {
+  var colunas = [];
+  var atual = "";
+  var dentroAspas = false;
+
+  for (var i = 0; i &lt; linha.length; i++) {
+    var caractere = linha[i];
+
+    if (caractere === '"') {
+      if (dentroAspas &amp;&amp; linha[i + 1] === '"') {
+        atual = atual + '"';
+        i++;
+      } else {
+        dentroAspas = !dentroAspas;
+      }
+    } else if (caractere === "," &amp;&amp; !dentroAspas) {
+      colunas.push(atual);
+      atual = "";
+    } else {
+      atual = atual + caractere;
+    }
+  }
+
+  colunas.push(atual);
+  return colunas;
+}</pre>
+<p>O la&ccedil;o percorre cada caractere: uma v&iacute;rgula <strong>dentro</strong> das aspas faz parte do texto; uma v&iacute;rgula <strong>fora</strong> separa colunas. Quando encontra <code>""</code>, devolve um &uacute;nico <code>"</code>.</p>
+<p><strong>Teste:</strong> exporte um per&iacute;odo, abra o CSV no bloco de notas e no Excel. Depois use esse mesmo arquivo em <strong>Importar extrato</strong>: as transa&ccedil;&otilde;es devem voltar com descri&ccedil;&atilde;o, valor, tipo, categoria e data corretos. Teste tamb&eacute;m uma descri&ccedil;&atilde;o com v&iacute;rgula e aspas para conferir o escaping, e um m&ecirc;s sem transa&ccedil;&otilde;es para ver a mensagem de per&iacute;odo vazio.</p>
+<p><strong>Li&ccedil;&atilde;o:</strong> exportar &eacute; o caminho inverso de importar. Manter o mesmo formato nos dois lados (e escapar as c&eacute;lulas) transforma o CSV em uma ponte de ida e volta &mdash; sem servidor, sem bibliotecas e sem perda de dados para quem usa planilhas.</p>
+
 <h2 class="pagebreak">GITHUB &mdash; SUBINDO O PROJETO PARA A NUVEM</h2>
 <p><strong>Git</strong> = a "m&aacute;quina do tempo" (registra vers&otilde;es, d&aacute; para voltar no tempo). <strong>GitHub</strong> = servi&ccedil;o gr&aacute;tis que guarda o reposit&oacute;rio na nuvem (backup + compartilhamento).</p>
 <p><strong>Passos feitos:</strong></p>
@@ -724,9 +1582,60 @@ var saldo = Number(localStorage.getItem(prefixo + "saldo")) || 0;</pre>
   <tr><td>@keyframes / animation</td><td>Anima&ccedil;&otilde;es em CSS</td><td>entrada e faixa rolante</td></tr>
   <tr><td>mask-image</td><td>Recorte suave com degrad&ecirc;</td><td>fade do fundo/faixa</td></tr>
   <tr><td>-webkit-text-stroke</td><td>Texto s&oacute; com contorno (vazado)</td><td>destaque do hero</td></tr>
+  <tr><td>Meta por categoria</td><td>Limite de gasto guardado em um dicion&aacute;rio</td><td>{ "Lazer": 200 }</td></tr>
+  <tr><td>Chave din&acirc;mica</td><td>Usa o valor de uma vari&aacute;vel como chave</td><td>metas[categoria] = valor</td></tr>
+  <tr><td>Percentual</td><td>Propor&ccedil;&atilde;o calculada sobre 100</td><td>gasto / limite * 100</td></tr>
+  <tr><td>Math.min</td><td>Escolhe o menor entre dois n&uacute;meros</td><td>limitar a barra a 100%</td></tr>
+  <tr><td>style.width</td><td>Define a largura de um elemento pelo JS</td><td>preenchimento da barra</td></tr>
+  <tr><td>Classe de estado</td><td>Classe que muda o visual conforme a situa&ccedil;&atilde;o</td><td>.meta-alerta / .meta-estourada</td></tr>
+  <tr><td>dataset</td><td>Dados guardados no pr&oacute;prio elemento HTML</td><td>dataset.categoria</td></tr>
+  <tr><td>this</td><td>Quem disparou o evento</td><td>bot&atilde;o Remover clicado</td></tr>
+  <tr><td>delete</td><td>Apaga uma chave de um objeto</td><td>delete metas[categoria]</td></tr>
+  <tr><td>Mojibake</td><td>Texto com acentos corrompidos por encoding errado</td><td>Sal&Atilde;&iexcl;rio, &acirc;&euro;&rdquo;</td></tr>
+  <tr><td>Data ISO</td><td>Texto de data no formato AAAA-MM-DD</td><td>2026-10-25</td></tr>
+  <tr><td>input type="date"</td><td>Campo de data nativo do navegador</td><td>data da transa&ccedil;&atilde;o</td></tr>
+  <tr><td>getMonth / getDate</td><td>Pegam m&ecirc;s (0&ndash;11) e dia locais</td><td>montar hojeISO()</td></tr>
+  <tr><td>padStart</td><td>Completa o texto com um caractere &agrave; esquerda</td><td>"5".padStart(2, "0") &rarr; "05"</td></tr>
+  <tr><td>toISOString</td><td>Converte para UTC (pode mudar o dia)</td><td>evitado nas datas locais</td></tr>
+  <tr><td>slice(0, 7)</td><td>Recorta os 7 primeiros caracteres</td><td>"2026-10-25" &rarr; "2026-10"</td></tr>
+  <tr><td>Migra&ccedil;&atilde;o de dados</td><td>Adaptar registros antigos a um formato novo</td><td>datas ausentes &rarr; hoje</td></tr>
+  <tr><td>filter()</td><td>Cria uma lista s&oacute; com os itens aprovados</td><td>transa&ccedil;&otilde;es do m&ecirc;s</td></tr>
+  <tr><td>Object.keys</td><td>Lista as chaves de um objeto</td><td>meses existentes</td></tr>
+  <tr><td>sort / reverse</td><td>Ordena e inverte uma lista</td><td>meses mais recentes primeiro</td></tr>
+  <tr><td>localeCompare</td><td>Compara textos respeitando o idioma</td><td>ordenar datas ISO</td></tr>
+  <tr><td>color-scheme</td><td>Ajusta controles nativos ao tema</td><td>calend&aacute;rio escuro</td></tr>
+  <tr><td>Estado vazio</td><td>Mensagem quando a lista n&atilde;o tem itens</td><td>"Nenhuma despesa neste per&iacute;odo"</td></tr>
+  <tr><td>Id est&aacute;vel</td><td>Texto &uacute;nico que identifica um registro</td><td><code>t_lq3k2abc123</code></td></tr>
+  <tr><td>Date.now / toString(36)</td><td>Gera um id curto com base no hor&aacute;rio</td><td><code>criarId()</code></td></tr>
+  <tr><td>Busca por id</td><td>Percorre a lista at&eacute; achar o registro certo</td><td><code>encontrarIndiceTransacao</code></td></tr>
+  <tr><td>Retorno -1</td><td>C&oacute;digo para "n&atilde;o encontrei"</td><td>id inexistente</td></tr>
+  <tr><td>dataset.id</td><td>Guarda o id no pr&oacute;prio bot&atilde;o HTML</td><td><code>data-id="..."</code></td></tr>
+  <tr><td>Estado de edi&ccedil;&atilde;o</td><td>Vari&aacute;veis que dizem se estamos criando ou atualizando</td><td><code>transacaoEditandoId</code></td></tr>
+  <tr><td>Reaproveitar formul&aacute;rio</td><td>Mesmo formul&aacute;rio serve para adicionar e editar</td><td>t&iacute;tulo e bot&atilde;o mudam</td></tr>
+  <tr><td>Desfazer saldo</td><td>Reverter o efeito antigo antes de aplicar o novo</td><td>editar valor de despesa</td></tr>
+  <tr><td>Recalcular saldo</td><td>Atualizar o total ap&oacute;s editar ou excluir</td><td>soma/subtra&ccedil;&atilde;o</td></tr>
+  <tr><td>confirm()</td><td>Janela nativa de confirma&ccedil;&atilde;o</td><td>excluir transa&ccedil;&atilde;o</td></tr>
+  <tr><td>splice()</td><td>Remove itens de um array</td><td><code>splice(indice, 1)</code></td></tr>
+  <tr><td>classList</td><td>Adiciona/remove classes CSS pelo JS</td><td>destaque do cart&atilde;o em edi&ccedil;&atilde;o</td></tr>
+  <tr><td>hidden</td><td>Atributo que esconde um elemento</td><td>bot&atilde;o Cancelar edi&ccedil;&atilde;o</td></tr>
+  <tr><td>Aviso (toast)</td><td>Mensagem tempor&aacute;ria sobre uma a&ccedil;&atilde;o</td><td>"Despesa exclu&iacute;da"</td></tr>
+  <tr><td>Snapshot</td><td>C&oacute;pia guardada de um objeto para restaurar depois</td><td><code>{ transacao, indice }</code></td></tr>
+  <tr><td>splice(indice, 0, item)</td><td>Insere sem remover ningu&eacute;m</td><td>desfazer exclus&atilde;o</td></tr>
+  <tr><td>setTimeout</td><td>Agenda uma fun&ccedil;&atilde;o para depois</td><td>fechar aviso em 6s</td></tr>
+  <tr><td>clearTimeout</td><td>Cancela um agendamento</td><td>desfazer antes do tempo</td></tr>
+  <tr><td>aria-live</td><td>Regi&atilde;o anunciada por leitores de tela</td><td><code>role="status"</code></td></tr>
+  <tr><td>position: fixed</td><td>Fixa o elemento na janela</td><td>aviso no canto da tela</td></tr>
+  <tr><td>Escaping de CSV</td><td>Protege c&eacute;lulas com v&iacute;rgula, aspas ou quebra de linha</td><td><code>""</code> dentro de aspas</td></tr>
+  <tr><td>BOM UTF-8</td><td>Caractere invis&iacute;vel que ajuda o Excel a ler acentos</td><td><code>"\uFEFF"</code></td></tr>
+  <tr><td>Blob</td><td>Arquivo em mem&oacute;ria criado pelo navegador</td><td><code>new Blob([texto])</code></td></tr>
+  <tr><td>URL.createObjectURL</td><td>Cria uma URL tempor&aacute;ria para o Blob</td><td>link de download</td></tr>
+  <tr><td>URL.revokeObjectURL</td><td>Libera a URL tempor&aacute;ria da mem&oacute;ria</td><td>ap&oacute;s o download</td></tr>
+  <tr><td>Atributo download</td><td>Faz o link salvar em vez de navegar</td><td><code>relatorio-2026-10.csv</code></td></tr>
+  <tr><td>click() program&aacute;tico</td><td>Simula um clique no link tempor&aacute;rio</td><td>disparar o download</td></tr>
+  <tr><td>Parser de CSV</td><td>Leitura que respeita aspas e v&iacute;rgulas internas</td><td><code>dividirLinhaCSV</code></td></tr>
 </table>
 
-<h1>PR&Oacute;XIMOS PASSOS</h1>
+<h1>ENCERRAMENTO &mdash; RESUMO E IDEIAS FUTURAS</h1>
 <ul>
   <li>Fase 3 &mdash; Categorias e organiza&ccedil;&atilde;o &#9989; conclu&iacute;da.
     <ul>
@@ -759,8 +1668,53 @@ var saldo = Number(localStorage.getItem(prefixo + "saldo")) || 0;</pre>
       <li>[x] Microetapa 7: aplicar o visual da landing ao app (app.html + style.css).</li>
     </ul>
   </li>
-  <li>Pr&oacute;ximas ideias: metas de gasto por categoria, exportar relat&oacute;rio.</li>
+  <li>Fase 7 &mdash; Metas de gasto por categoria &#9989; conclu&iacute;da.
+    <ul>
+      <li>[x] Microetapa 1: guardar as metas por usu&aacute;rio no localStorage.</li>
+      <li>[x] Microetapa 2: formul&aacute;rio para definir/atualizar uma meta.</li>
+      <li>[x] Microetapa 3: barra de progresso, aviso de limite e remo&ccedil;&atilde;o.</li>
+    </ul>
+  </li>
+  <li>Fase 8 &mdash; Datas nas transa&ccedil;&otilde;es e filtro por m&ecirc;s &#9989; conclu&iacute;da.
+    <ul>
+      <li>[x] Microetapa 1: data local em formato ISO.</li>
+      <li>[x] Microetapa 2: migra&ccedil;&atilde;o de transa&ccedil;&otilde;es antigas sem data.</li>
+      <li>[x] Microetapa 3: campos de data nos formul&aacute;rios.</li>
+      <li>[x] Microetapa 4: filtro de per&iacute;odo com "Todos os per&iacute;odos".</li>
+      <li>[x] Microetapa 5: resumo, extrato, categorias e metas do per&iacute;odo.</li>
+      <li>[x] Microetapa 6: CSV e Open Finance com data.</li>
+    </ul>
+  </li>
+  <li>Fase 9 &mdash; Editar e excluir transa&ccedil;&otilde;es &#9989; conclu&iacute;da.
+    <ul>
+      <li>[x] Microetapa 1: ids est&aacute;veis e migra&ccedil;&atilde;o de transa&ccedil;&otilde;es antigas.</li>
+      <li>[x] Microetapa 2: bot&otilde;es Editar/Excluir no extrato.</li>
+      <li>[x] Microetapa 3: edi&ccedil;&atilde;o nos formul&aacute;rios, com cancelar e rec&aacute;lculo do saldo.</li>
+      <li>[x] Microetapa 4: exclus&atilde;o com confirma&ccedil;&atilde;o e restaura&ccedil;&atilde;o do saldo.</li>
+    </ul>
+  </li>
+  <li>Fase 10 &mdash; Desfazer exclus&atilde;o &#9989; conclu&iacute;da.
+    <ul>
+      <li>[x] Microetapa 1: guardar a &uacute;ltima exclus&atilde;o e mostrar o aviso.</li>
+      <li>[x] Microetapa 2: restaurar a transa&ccedil;&atilde;o no &iacute;ndice original e o saldo.</li>
+      <li>[x] Microetapa 3: temporizador de 6 segundos e substitui&ccedil;&atilde;o em exclus&otilde;es consecutivas.</li>
+      <li>[x] Microetapa 4: filtro, estilos, acessibilidade e testes.</li>
+    </ul>
+  </li>
+  <li>Fase 11 &mdash; Exportar relat&oacute;rio em CSV &#9989; conclu&iacute;da.
+    <ul>
+      <li>[x] Microetapa 1: bot&atilde;o de exporta&ccedil;&atilde;o e status.</li>
+      <li>[x] Microetapa 2: montando o CSV (escapar c&eacute;lulas e BOM).</li>
+      <li>[x] Microetapa 3: baixando o arquivo com Blob + ajuste no importador (BOM e aspas).</li>
+    </ul>
+  </li>
+  <li><strong>Projeto conclu&iacute;do</strong>: todas as funcionalidades previstas est&atilde;o implementadas.</li>
+  <li>Ideias para o futuro (fora de escopo): editar o tipo da transa&ccedil;&atilde;o, metas diferentes para cada m&ecirc;s, transa&ccedil;&otilde;es recorrentes e gr&aacute;ficos de evolu&ccedil;&atilde;o mensal.</li>
 </ul>
+
+<h1 class="pagebreak">RELAT&Oacute;RIO DE IA &mdash; COMO O TRABALHO FOI FEITO</h1>
+<p>Este ebook mostra <strong>o que</strong> foi constru&iacute;do e <strong>como aprender</strong> cada parte. O documento <code>RELATORIO_IA.md</code> (tamb&eacute;m em <code>RELATORIO_IA.html</code> e <code>RELATORIO_IA.pdf</code>) registra <strong>como a intelig&ecirc;ncia artificial participou</strong>: o planejamento em microetapas, exemplos de instru&ccedil;&otilde;es dadas &agrave; IA, o c&oacute;digo e os textos gerados, os testes executados, os bugs diagnosticados, as decis&otilde;es que continuaram humanas e as limita&ccedil;&otilde;es conhecidas.</p>
+<blockquote>Em resumo: a IA funcionou como par de programa&ccedil;&atilde;o e revisora, sempre com o autor definindo o escopo, lendo cada mudan&ccedil;a, testando e aprovando o resultado. O m&eacute;todo foi o mesmo deste tutorial &mdash; uma microetapa por vez, com explica&ccedil;&atilde;o antes do c&oacute;digo, teste depois e atualiza&ccedil;&atilde;o da mem&oacute;ria do projeto no <code>PROGRESSO.md</code>.</blockquote>
 
 </body>
 </html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatório de IA — Controle Financeiro</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; max-width: 780px; margin: 0 auto; padding: 40px 30px; color: #1f2937; line-height: 1.6; }
+    h1 { color: #ea580c; border-bottom: 3px solid #f97316; padding-bottom: 10px; }
+    h2 { color: #111827; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-top: 40px; }
+    h3 { color: #f97316; margin-top: 28px; }
+    code { font-family: Consolas, monospace; background: #f3f4f6; padding: 1px 4px; border-radius: 3px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92rem; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f97316; color: white; }
+    blockquote { border-left: 4px solid #f97316; margin: 12px 0; padding: 8px 16px; background: #fdf3ea; }
+    .capa { text-align: center; padding: 60px 0 30px; }
+    .capa h1 { border: none; font-size: 2.4rem; }
+    .capa p { color: #4b5563; }
+    .pagebreak { page-break-before: always; }
+    ul, ol { padding-left: 24px; }
+  </style>
+</head>
+<body>
+
+<div class="capa">
+  <h1>RELATÓRIO DE IA</h1>
+  <p><strong>Como o projeto Meu Controle Financeiro foi feito</strong></p>
+  <p>Projeto acadêmico · Taylor Drescher · novembro de 2026</p>
+  <p>Ferramenta: assistente de programação opencode (modelo big-pickle)</p>
+</div>
+
+<h1>1. Objetivo deste relatório</h1>
+<p>Registrar de forma transparente <strong>como a inteligência artificial participou da construção do projeto</strong>: quais tarefas foram delegadas a ela, que tipo de orientação foi fornecida, como o resultado foi conferido e quais decisões continuaram sendo humanas. Este documento complementa o <code>README.md</code>, o <code>PROGRESSO.md</code> e o <code>TUTORIAL.md</code>.</p>
+
+<h1>2. Visão geral da colaboração</h1>
+<p>A IA atuou como uma <strong>par de programação e revisora</strong>: escreveu código, textos didáticos e testes, explicou conceitos e apontou problemas. O autor definiu o escopo, escolheu as funcionalidades, acompanhou cada etapa, executou os testes e decidiu o que entraria na versão final.</p>
+<ul>
+  <li><strong>Humano decide, IA executa e explica:</strong> tema, público iniciante, visual dark + laranja, arquitetura multi-página e limite de escopo foram escolhidos pelo autor.</li>
+  <li><strong>Uma microetapa por vez:</strong> estrutura → estilo → saldo → transações → categorias → resumo → CSV → login → metas → datas → edição/exclusão → desfazer → exportação → acabamento.</li>
+  <li><strong>Explicação antes de código:</strong> cada conceito novo (localStorage, JSON, Blob, BOM, datas ISO) era explicado em português simples antes do código.</li>
+  <li><strong>Memória persistente:</strong> o <code>PROGRESSO.md</code> serviu como memória entre sessões; a cada retomada, a IA lia o arquivo para continuar exatamente do ponto parado.</li>
+</ul>
+
+<h1 class="pagebreak">3. Etapas conduzidas com apoio da IA</h1>
+<table>
+  <tr><th>Etapa</th><th>O que foi pedido à IA</th><th>Resultado</th></tr>
+  <tr><td>Planejamento</td><td>Definir tecnologias para projeto acadêmico simples</td><td>HTML + CSS + JS puro + localStorage; páginas separadas</td></tr>
+  <tr><td>Fase 1</td><td>Estrutura, base do HTML, CSS responsivo, saldo</td><td><code>app.html</code>, <code>style.css</code>, primeira versão do <code>app.js</code></td></tr>
+  <tr><td>Fase 2</td><td>Formulários, validação, persistência e extrato</td><td>Array <code>transacoes</code>, JSON no localStorage</td></tr>
+  <tr><td>Fases 3–4</td><td>Categorias, tipo, resumo e gastos por categoria</td><td><code>ehDespesa</code>, <code>calcularTotaisCategoria</code></td></tr>
+  <tr><td>Fase 5</td><td>Importação de CSV e Open Finance simulado</td><td><code>importarCSV</code>, <code>FileReader</code>, bancos fictícios</td></tr>
+  <tr><td>Fase 6</td><td>Landing, cadastro, login, sessão por usuário</td><td><code>auth.js</code>, <code>index.html</code>, <code>entrar.css</code>, <code>landing.js</code></td></tr>
+  <tr><td>Fase 7</td><td>Metas de gasto por categoria</td><td><code>cf_&lt;email&gt;_metas</code>, barras e estados de alerta</td></tr>
+  <tr><td>Fase 8</td><td>Datas ISO e filtro por mês</td><td><code>hojeISO</code>, <code>dataValida</code>, <code>transacoesDoPeriodo</code></td></tr>
+  <tr><td>Fase 9</td><td>Editar e excluir transações</td><td>Ids estáveis, modo de edição, <code>splice</code>, confirmação</td></tr>
+  <tr><td>Fase 10</td><td>Desfazer exclusão</td><td>Aviso de 6 s, snapshot, <code>setTimeout</code>/<code>clearTimeout</code></td></tr>
+  <tr><td>Fase 11</td><td>Exportar relatório CSV</td><td><code>escaparCSV</code>, <code>dividirLinhaCSV</code>, BOM, <code>Blob</code></td></tr>
+  <tr><td>Acabamento</td><td>Auditar e polir para apresentação</td><td>Acessibilidade, validação de cadastro, textos da landing, contraste</td></tr>
+</table>
+
+<h2>Exemplos de instruções fornecidas</h2>
+<ul>
+  <li>"Crie a estrutura de arquivos e monte a base do HTML."</li>
+  <li>"Faça o saldo aparecer depois de atualizar a página e salve no localStorage."</li>
+  <li>"As datas estão dando erro de fuso horário; use texto no formato AAAA-MM-DD."</li>
+  <li>"A transação excluída precisa voltar para a mesma posição por 6 segundos."</li>
+  <li>"Exporte um CSV no mesmo formato da importação e garanta que dê para importar de volta."</li>
+  <li>"Leia todos os documentos da pasta e siga o projeto de onde paramos."</li>
+  <li>"Deixe tudo zero bala, comite tudo e faça um relatório de IA de como foi feito o trabalho."</li>
+</ul>
+<p>Cada instrução foi respondida com: explicação do conceito, código, onde colar no arquivo, teste sugerido e atualização da documentação.</p>
+
+<h1 class="pagebreak">4. O que a IA fez concretamente</h1>
+<h3>4.1 Código</h3>
+<ul>
+  <li>Gerou integralmente os arquivos do projeto, respeitando o estilo existente (variáveis <code>var</code>, funções nomeadas, sem frameworks).</li>
+  <li>Refatorou repetições em funções auxiliares (<code>formatarDinheiro</code>, <code>ehDespesa</code>, <code>registrarTransacao</code>, <code>atualizarTela</code>, <code>lerJSON</code>, <code>linhaCSV</code>).</li>
+  <li>Implementou migrações: transações antigas sem data recebem hoje; sem id recebem um id estável.</li>
+  <li>Criou validações: valor &gt; 0, data válida, descrição obrigatória, senha de 8+ caracteres com confirmação, e-mail válido e único.</li>
+  <li>Tornou importação e exportação de CSV simétricas, inclusive com vírgulas e aspas dentro da descrição.</li>
+  <li>Corrigiu a mensagem de exclusão para não contradizer o botão <strong>Desfazer</strong>.</li>
+  <li>Evitou duplicar movimentações ao sincronizar o mesmo banco simulado duas vezes na sessão.</li>
+</ul>
+
+<h3>4.2 Documentação e ensino</h3>
+<ul>
+  <li>Escreveu o <code>TUTORIAL.md</code> (11 fases) e o <code>ebook.html</code>, com objetivo → código → explicação → teste → lição em cada microetapa.</li>
+  <li>Gerou <code>TUTORIAL.pdf</code> a partir do <code>ebook.html</code> com o navegador em modo impressão (Chrome headless, <code>--print-to-pdf</code>).</li>
+  <li>Manteve <code>PROGRESSO.md</code> como memória do projeto: decisões, fases, conceitos, bugs e próxima microetapa.</li>
+  <li>Atualizou <code>README.md</code> e a landing para refletirem apenas recursos implementados.</li>
+</ul>
+
+<h3>4.3 Testes e verificação</h3>
+<ul>
+  <li><code>node --check</code> em todos os arquivos <code>.js</code>.</li>
+  <li>Teste de integração com DOM simulado em Node: sessão, transações, exportação e reimportação do CSV.</li>
+  <li>Verificação do BOM UTF-8 (bytes <code>EF BB BF</code>), escaping de aspas, ordenação por data e status.</li>
+  <li>Teste de período vazio e checagem de que os 43 ids usados no <code>app.js</code> existem no <code>app.html</code>.</li>
+  <li>Auditoria final de HTML/CSS/JS e documentação, com correções priorizadas.</li>
+</ul>
+
+<h1 class="pagebreak">5. Problemas diagnosticados com a IA</h1>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Correção</th></tr>
+  <tr><td>Saldo não aparecia após F5</td><td>Faltava chamar a função que desenha o saldo</td><td><code>atualizarTela()</code> no fim do <code>app.js</code></td></tr>
+  <tr><td>Transação sem valor entrava no extrato</td><td><code>Number("")</code> retorna 0</td><td>Validação <code>valor &lt;= 0</code></td></tr>
+  <tr><td>Categoria aparecia como <code>undefined</code></td><td>Registros antigos sem categoria</td><td>Fallback <code>categoria || "Outros"</code></td></tr>
+  <tr><td>Acentos corrompidos</td><td>UTF-8 lido como Windows-1252</td><td>Strings reescritas e BOM tratado no CSV</td></tr>
+  <tr><td>Data mudava de dia</td><td>Uso de <code>toISOString()</code> (UTC)</td><td>Datas locais em texto <code>AAAA-MM-DD</code></td></tr>
+  <tr><td>Índice errado ao editar/excluir</td><td>Extrato filtrado e ordenado</td><td>Id estável por transação</td></tr>
+  <tr><td>CSV exportado quebrava na importação</td><td><code>split(",")</code> simples</td><td><code>dividirLinhaCSV</code> com aspas</td></tr>
+  <tr><td>Confirmação contradizia o Desfazer</td><td>Texto da Fase 9 desatualizado</td><td>Mensagem corrigida para 6 segundos</td></tr>
+  <tr><td>Menu mobile travava ao ampliar janela</td><td>Overlay não era fechado no resize</td><td>Fechar com <code>Esc</code> e acima de 760 px</td></tr>
+</table>
+
+<h1>6. Decisões que continuaram humanas</h1>
+<ul>
+  <li>Tema, nome, público iniciante e tom didático.</li>
+  <li>Não usar frameworks, servidor, banco de dados ou Open Finance real (exigiria registro no Banco Central, certificados e LGPD).</li>
+  <li>Manter autenticação e banco como simulações avisadas na interface.</li>
+  <li>Limite de escopo: metas por mês, recorrência, gráficos e assistente IA ficaram como roadmap conceitual.</li>
+  <li>Aprovação de cada fase e decisão de encerrar o projeto na Fase 11.</li>
+</ul>
+
+<h1>7. Limitações conhecidas</h1>
+<ul>
+  <li><strong>Login simulado:</strong> usuários e hash simples no localStorage; não é seguro para dados reais.</li>
+  <li><strong>Dados locais:</strong> limpar o navegador apaga as transações; não há nuvem.</li>
+  <li><strong>Open Finance fictício:</strong> nenhuma conexão bancária real.</li>
+  <li><strong>Metas recorrentes:</strong> o mesmo limite vale para todos os meses.</li>
+  <li><strong>Sem servidor:</strong> funciona em arquivos locais ou hospedagem estática.</li>
+</ul>
+
+<h1>8. Roteiro para verificação</h1>
+<ol>
+  <li>Abra <code>index.html</code> no navegador (ou com Live Server).</li>
+  <li>Crie uma conta com senha de 8+ caracteres e confirmação; entre no app.</li>
+  <li>Adicione receita e despesa com datas de novembro de 2026; use o filtro de período.</li>
+  <li>No extrato, teste <strong>Editar</strong>, <strong>Excluir</strong> e <strong>Desfazer</strong>.</li>
+  <li>Exporte o CSV, abra o arquivo e importe esse mesmo arquivo de volta.</li>
+  <li>Teste o Open Finance simulado e tente sincronizar o mesmo banco duas vezes.</li>
+  <li>Consulte <code>TUTORIAL.pdf</code> para a explicação didática completa.</li>
+</ol>
+
+<blockquote><strong>Consideração final:</strong> a IA foi usada como ferramenta de aceleração e ensino, não como substituto do entendimento. Todo o código foi lido, testado e aprovado pelo autor antes de entrar no repositório. O resultado é um projeto pequeno, porém completo, coerente e documentado — adequado para demonstrar, em uma apresentação acadêmica, tanto a implementação quanto o processo de aprendizado auxiliado por inteligência artificial.</blockquote>
+
+</body>
+</html>

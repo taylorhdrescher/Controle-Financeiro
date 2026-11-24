@@ -1,4 +1,6 @@
 (function () {
+  document.documentElement.classList.add("js");
+
   var sidebar = document.getElementById("sidebar");
   var overlay = document.getElementById("overlay");
   var btn = document.getElementById("btn-sidebar");
@@ -6,11 +8,19 @@
   function abrir() {
     sidebar.classList.add("aberto");
     overlay.classList.add("mostra");
+
+    if (btn) {
+      btn.setAttribute("aria-expanded", "true");
+    }
   }
 
   function fechar() {
     sidebar.classList.remove("aberto");
     overlay.classList.remove("mostra");
+
+    if (btn) {
+      btn.setAttribute("aria-expanded", "false");
+    }
   }
 
   if (btn) {
@@ -26,6 +36,18 @@
   if (overlay) {
     overlay.addEventListener("click", fechar);
   }
+
+  document.addEventListener("keydown", function (evento) {
+    if (evento.key === "Escape") {
+      fechar();
+    }
+  });
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 760) {
+      fechar();
+    }
+  });
 
   var linksSidebar = document.querySelectorAll(".sidebar .nav-link");
   linksSidebar.forEach(function (link) {
@@ -70,6 +92,14 @@
   window.addEventListener("load", atualizarNav);
 
   var reveals = document.querySelectorAll(".reveal");
+
+  if (!("IntersectionObserver" in window)) {
+    reveals.forEach(function (el) {
+      el.classList.add("aparece");
+    });
+    return;
+  }
+
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {

@@ -2,7 +2,11 @@ var CHAVE_USUARIOS = "cf_usuarios";
 var CHAVE_SESSAO = "cf_sessao";
 
 function carregarUsuarios() {
-  return JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || [];
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_USUARIOS)) || [];
+  } catch (erro) {
+    return [];
+  }
 }
 
 function salvarUsuarios(usuarios) {
@@ -57,8 +61,16 @@ function sair() {
   window.location.href = "index.html";
 }
 
+function mensagemAuth(texto) {
+  var elemento = document.getElementById("mensagem-auth");
+
+  if (elemento) {
+    elemento.textContent = texto;
+  }
+}
+
 function exigirLogin() {
-  if (!sessaoEmail()) {
+  if (!sessaoEmail() || !usuarioAtual()) {
     window.location.href = "login.html";
   }
 }

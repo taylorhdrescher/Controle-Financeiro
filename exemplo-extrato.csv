@@ -1,6 +1,6 @@
-descricao,valor,tipo,categoria
-Salario,3000,receita,
-Mercado,450.75,despesa,Alimentação
-Aluguel,1200,despesa,Moradia
-Uber,35.90,despesa,Transporte
-Cinema,60,despesa,Lazer
+descricao,valor,tipo,categoria,data
+Salário,3000,receita,,2026-11-01
+Mercado,450.75,despesa,Alimentação,2026-11-05
+Aluguel,1200,despesa,Moradia,2026-11-05
+Uber,35.90,despesa,Transporte,2026-11-12
+Cinema,60,despesa,Lazer,2026-11-18
