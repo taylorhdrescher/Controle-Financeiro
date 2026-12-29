@@ -6,6 +6,8 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-puro-f7df1e)
 ![Testes](https://img.shields.io/badge/testes-22-brightgreen)
 
+**[▶ Abrir o app](https://taylorhdrescher.github.io/Controle-Financeiro/)** (crie uma conta de teste: os dados ficam só no seu navegador)
+
 Painel de finanças pessoais que responde à pergunta que todo mundo faz no meio do mês: **"quanto vai sobrar?"**. Registra entradas e saídas, contas fixas e compras parceladas, e mostra para onde foi o dinheiro, quanto ainda dá para gastar em cada categoria e a previsão do saldo no fim do mês. Tudo no navegador, sem servidor.
 
 Começou como projeto de faculdade, construído do zero em microetapas, e depois foi reformulado com painel novo, gráficos e regras de negócio testadas.
