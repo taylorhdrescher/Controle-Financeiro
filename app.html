@@ -2,203 +2,306 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Controle Financeiro</title>
-  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Painel — Controle Financeiro</title>
+  <meta name="theme-color" content="#0a0d14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Cpath d='M9 20l5-5 4 4 6-7' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Aplica o tema salvo antes de desenhar a página (evita "piscar").
+    (function () {
+      try {
+        var tema = localStorage.getItem("cf_tema");
+        if (tema === "claro" || (!tema && matchMedia("(prefers-color-scheme: light)").matches)) {
+          document.documentElement.dataset.tema = "claro";
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
-  <header class="app-topo">
-    <div class="topo-bar">
-      <div class="marca-app">Controle<span class="ponto">.</span>Financeiro</div>
-      <div class="usuario-area">
-        <span id="usuario-atual"></span>
-        <button type="button" id="btn-sair" class="btn-ghost">Sair</button>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <a class="marca" href="index.html" aria-label="Controle Financeiro, página inicial">
+      <span class="marca-icone" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M9 20l5-5 4 4 6-7" /></svg>
+      </span>
+      <span class="marca-nome">Controle<span>.</span>Financeiro</span>
+    </a>
+
+    <nav class="seletor-mes" aria-label="Escolher mês">
+      <button type="button" class="icone-btn" id="mes-anterior" aria-label="Mês anterior">‹</button>
+      <button type="button" class="mes-atual" id="mes-titulo" title="Voltar para o mês atual"></button>
+      <button type="button" class="icone-btn" id="mes-seguinte" aria-label="Próximo mês">›</button>
+    </nav>
+
+    <div class="topo-acoes">
+      <button type="button" class="icone-btn" id="btn-tema" aria-label="Alternar tema claro e escuro" title="Tema">
+        <svg class="ic-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="ic-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <div class="usuario">
+        <span class="avatar" id="avatar" aria-hidden="true"></span>
+        <span class="usuario-nome" id="usuario-atual"></span>
       </div>
+      <button type="button" class="btn btn-fantasma btn-pequeno" id="btn-sair">Sair</button>
     </div>
   </header>
 
-  <main class="app-main">
-    <section class="card barra-filtro surgir">
-      <div class="campo">
-        <label for="filtro-mes">Período</label>
-        <select id="filtro-mes"></select>
+  <main id="conteudo" class="painel">
+    <!-- Linha 1: saldo + resumo do mês -->
+    <section class="cartao cartao-saldo revelar" aria-labelledby="titulo-saldo">
+      <div class="saldo-topo">
+        <div>
+          <p class="rotulo" id="titulo-saldo">Saldo hoje</p>
+          <p class="saldo-valor" id="saldo" aria-live="polite">R$ 0,00</p>
+          <p class="saldo-variacao" id="saldo-variacao"></p>
+        </div>
+        <button type="button" class="btn btn-primario" id="btn-nova">
+          <span aria-hidden="true">+</span> Nova transação <kbd>N</kbd>
+        </button>
       </div>
-      <p class="dica" id="filtro-status"></p>
+      <div class="grafico-linha" id="grafico-linha"></div>
+      <div class="linha-legenda">
+        <span><i class="tracinho real"></i>Saldo no mês</span>
+        <span><i class="tracinho projecao"></i>Projeção até o fim do mês</span>
+      </div>
     </section>
 
-    <div class="grid-principal">
-      <div class="coluna-esquerda">
-        <section class="card-destaque surgir">
-          <p class="label-mono">Saldo atual</p>
-          <p class="saldo-valor"><span id="saldo"></span></p>
-          <p class="dica">Acompanhe em tempo real receitas, despesas e saldos.</p>
-        </section>
+    <section class="metricas" aria-label="Resumo do mês">
+      <article class="cartao metrica revelar">
+        <p class="rotulo">Entrou no mês</p>
+        <p class="metrica-valor receita" id="total-receitas">R$ 0,00</p>
+        <p class="metrica-dica" id="dica-receitas"></p>
+      </article>
+      <article class="cartao metrica revelar">
+        <p class="rotulo">Saiu no mês</p>
+        <p class="metrica-valor despesa" id="total-despesas">R$ 0,00</p>
+        <p class="metrica-dica" id="dica-despesas"></p>
+      </article>
+      <article class="cartao metrica metrica-projecao revelar">
+        <p class="rotulo">Previsão para o fim do mês</p>
+        <p class="metrica-valor" id="projecao">R$ 0,00</p>
+        <p class="metrica-dica" id="dica-projecao"></p>
+      </article>
+    </section>
 
-        <section class="card surgir surgir-2">
-          <h2>Resumo do período</h2>
-          <div class="resumo-linha">
-            <span>Receitas</span>
-            <span id="total-receitas" class="receita"></span>
-          </div>
-          <div class="resumo-linha">
-            <span>Despesas</span>
-            <span id="total-despesas" class="despesa"></span>
-          </div>
-          <div class="resumo-linha">
-            <span>Saldo do período</span>
-            <span id="saldo-periodo"></span>
-          </div>
-        </section>
+    <!-- Linha 2: gráficos -->
+    <section class="cartao revelar" aria-labelledby="titulo-categorias">
+      <div class="cartao-cabecalho">
+        <h2 id="titulo-categorias">Para onde foi o dinheiro</h2>
+        <span class="selo" id="selo-categorias"></span>
+      </div>
+      <div class="rosca-area">
+        <div class="grafico-rosca" id="grafico-rosca"></div>
+        <ul class="legenda" id="legenda-rosca"></ul>
+      </div>
+    </section>
 
-        <section class="card surgir surgir-3" id="card-receita">
-          <h2 id="titulo-form-receita">Adicionar receita</h2>
-          <form id="form-receita" class="form-grid">
-            <div class="campo">
-              <label for="descricao">Descrição</label>
-              <input type="text" id="descricao" placeholder="Ex.: Salário">
-            </div>
-            <div class="campo">
-              <label for="valor">Valor (R$)</label>
-              <input type="number" id="valor" step="0.01" min="0" placeholder="0,00">
-            </div>
-            <div class="campo">
-              <label for="data-receita">Data</label>
-              <input type="date" id="data-receita">
-            </div>
-            <div class="form-acoes">
-              <button type="submit" id="btn-receita" class="btn-principal">Adicionar receita</button>
-              <button type="button" id="cancelar-receita" class="btn-ghost" hidden>Cancelar edição</button>
-            </div>
-          </form>
-        </section>
+    <section class="cartao revelar" aria-labelledby="titulo-meses">
+      <div class="cartao-cabecalho">
+        <h2 id="titulo-meses">Últimos 6 meses</h2>
+        <div class="legenda-barras">
+          <span><i class="bolinha receita"></i>Entrou</span>
+          <span><i class="bolinha despesa"></i>Saiu</span>
+        </div>
+      </div>
+      <div class="grafico-barras" id="grafico-barras"></div>
+    </section>
 
-        <section class="card surgir surgir-3" id="card-despesa">
-          <h2 id="titulo-form-despesa">Adicionar despesa</h2>
-          <form id="form-despesa" class="form-grid">
-            <div class="campo">
-              <label for="descricao-despesa">Descrição</label>
-              <input type="text" id="descricao-despesa" placeholder="Ex.: Aluguel">
-            </div>
-            <div class="campo-duplo">
-              <div class="campo">
-                <label for="categoria-despesa">Categoria</label>
-                <select id="categoria-despesa">
-                  <option>Moradia</option>
-                  <option>Alimentação</option>
-                  <option>Transporte</option>
-                  <option>Lazer</option>
-                  <option>Saúde</option>
-                  <option>Outros</option>
-                </select>
-              </div>
-              <div class="campo">
-                <label for="valor-despesa">Valor (R$)</label>
-                <input type="number" id="valor-despesa" step="0.01" min="0" placeholder="0,00">
-              </div>
-            </div>
-            <div class="campo">
-              <label for="data-despesa">Data</label>
-              <input type="date" id="data-despesa">
-            </div>
-            <div class="form-acoes">
-              <button type="submit" id="btn-despesa" class="btn-principal">Adicionar despesa</button>
-              <button type="button" id="cancelar-despesa" class="btn-ghost" hidden>Cancelar edição</button>
-            </div>
-          </form>
-        </section>
+    <!-- Linha 3: transações + coluna lateral -->
+    <section class="cartao cartao-transacoes revelar" aria-labelledby="titulo-transacoes">
+      <div class="cartao-cabecalho">
+        <h2 id="titulo-transacoes">Transações</h2>
+        <span class="selo" id="selo-transacoes"></span>
       </div>
 
-      <div class="coluna-direita">
-        <section class="card surgir surgir-2">
-          <h2>Extrato do período</h2>
-          <p class="dica">Use Editar para corrigir um lançamento ou Excluir para removê-lo.</p>
-          <ul id="lista-transacoes" class="lista-transacoes"></ul>
-        </section>
+      <div class="filtros">
+        <label class="busca">
+          <span class="sr-only">Buscar transação</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="busca" placeholder="Buscar por descrição ou categoria" autocomplete="off">
+          <kbd>/</kbd>
+        </label>
+        <div class="chips" role="radiogroup" aria-label="Tipo de transação">
+          <button type="button" class="chip ativo" data-tipo="todos" role="radio" aria-checked="true">Todas</button>
+          <button type="button" class="chip" data-tipo="receita" role="radio" aria-checked="false">Entradas</button>
+          <button type="button" class="chip" data-tipo="despesa" role="radio" aria-checked="false">Saídas</button>
+        </div>
+        <button type="button" class="chip chip-categoria" id="filtro-categoria" hidden></button>
+      </div>
 
-        <section class="card surgir surgir-3">
-          <h2>Gastos por categoria</h2>
-          <ul id="lista-categorias" class="lista-simples"></ul>
-        </section>
+      <div class="lista-transacoes" id="lista-transacoes" aria-live="polite"></div>
+    </section>
 
-        <section class="card surgir surgir-3">
-          <h2 id="titulo-metas">Metas do mês</h2>
-          <p class="dica">Defina um limite por categoria e acompanhe o gasto do período selecionado.</p>
-          <form id="form-meta" class="form-grid">
-            <div class="campo-duplo">
-              <div class="campo">
-                <label for="categoria-meta">Categoria</label>
-                <select id="categoria-meta">
-                  <option>Moradia</option>
-                  <option>Alimentação</option>
-                  <option>Transporte</option>
-                  <option>Lazer</option>
-                  <option>Saúde</option>
-                  <option>Outros</option>
-                </select>
-              </div>
-              <div class="campo">
-                <label for="valor-meta">Limite (R$)</label>
-                <input type="number" id="valor-meta" step="0.01" min="0" placeholder="0,00">
-              </div>
-            </div>
-            <button type="submit" class="btn-principal">Definir meta</button>
-          </form>
-          <ul id="lista-metas" class="lista-metas"></ul>
-        </section>
+    <aside class="coluna-lateral">
+      <section class="cartao revelar" aria-labelledby="titulo-insights">
+        <div class="cartao-cabecalho">
+          <h2 id="titulo-insights">Resumo inteligente</h2>
+        </div>
+        <ul class="insights" id="insights"></ul>
+      </section>
 
-        <section class="card surgir surgir-3">
-          <h2>Importar extrato (CSV)</h2>
-          <p class="dica">Formato: descricao,valor,tipo,categoria,data (data AAAA-MM-DD; se vazio, usa hoje).</p>
-          <label class="file-input">
-            <span>Selecionar arquivo CSV</span>
-            <input type="file" id="arquivo-csv" accept=".csv">
-          </label>
-          <p class="dica" id="csv-status" role="status" aria-live="polite"></p>
-        </section>
+      <section class="cartao revelar" aria-labelledby="titulo-orcamentos">
+        <div class="cartao-cabecalho">
+          <h2 id="titulo-orcamentos">Orçamento do mês</h2>
+          <button type="button" class="btn btn-fantasma btn-pequeno" id="btn-orcamento">Definir</button>
+        </div>
+        <ul class="orcamentos" id="orcamentos"></ul>
+      </section>
 
-        <section class="card surgir surgir-3">
-          <h2>Exportar relatório (CSV)</h2>
-          <p class="dica">Baixe as transações do período selecionado em um arquivo compatível com a importação.</p>
-          <button type="button" id="btn-exportar" class="btn-principal">Exportar CSV</button>
-          <p id="exportar-status" class="status-texto" role="status" aria-live="polite"></p>
-        </section>
+      <section class="cartao revelar" aria-labelledby="titulo-fixas">
+        <div class="cartao-cabecalho">
+          <h2 id="titulo-fixas">Contas fixas</h2>
+          <span class="selo" id="selo-fixas"></span>
+        </div>
+        <ul class="fixas" id="fixas"></ul>
+      </section>
+    </aside>
 
-        <section class="card surgir surgir-3">
-          <h2>Open Finance (simulado)</h2>
-          <p class="dica">Conexão fictícia com um banco. Nenhum dado real é usado.</p>
-          <div class="campo">
-            <label for="banco-openfinance">Instituição</label>
+    <!-- Linha 4: ferramentas -->
+    <section class="cartao ferramentas revelar" aria-labelledby="titulo-ferramentas">
+      <div class="cartao-cabecalho">
+        <h2 id="titulo-ferramentas">Trazer e levar dados</h2>
+      </div>
+      <div class="ferramentas-grade">
+        <label class="soltar-arquivo" id="area-csv">
+          <input type="file" id="arquivo-csv" accept=".csv,text/csv">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          <strong>Importar extrato (.csv)</strong>
+          <span>Arraste o arquivo aqui ou clique. As categorias são sugeridas sozinhas.</span>
+          <span class="status-ferramenta" id="csv-status" role="status"></span>
+        </label>
+
+        <div class="ferramenta">
+          <strong>Exportar relatório</strong>
+          <span>Baixa as transações do mês em CSV, pronto para abrir no Excel.</span>
+          <button type="button" class="btn btn-secundario" id="btn-exportar">Baixar CSV do mês</button>
+          <span class="status-ferramenta" id="exportar-status" role="status"></span>
+        </div>
+
+        <div class="ferramenta">
+          <strong>Open Finance <span class="selo selo-simulado">simulado</span></strong>
+          <span>Mostra como seria trazer as transações direto do banco, com o seu consentimento.</span>
+          <div class="openfinance-linha">
+            <label class="sr-only" for="banco-openfinance">Banco</label>
             <select id="banco-openfinance">
               <option>Banco Aurora</option>
               <option>Banco Laranja</option>
               <option>Fintech Pingo</option>
             </select>
+            <button type="button" class="btn btn-secundario" id="btn-openfinance">Conectar</button>
           </div>
           <label class="consentimento">
             <input type="checkbox" id="consentimento-openfinance">
-            <span>Autorizo o compartilhamento dos meus dados (simulado)</span>
+            Autorizo compartilhar meus dados (simulado)
           </label>
-          <button type="button" id="btn-openfinance" class="btn-principal">Conectar e importar</button>
-          <p id="status-openfinance" class="status-texto" role="status" aria-live="polite"></p>
-        </section>
+          <span class="status-ferramenta" id="status-openfinance" role="status"></span>
+        </div>
       </div>
-    </div>
+    </section>
   </main>
 
-  <div id="aviso-exclusao" class="aviso-exclusao" role="status" aria-live="polite" aria-atomic="true" hidden>
-    <span id="aviso-exclusao-texto"></span>
-    <button type="button" id="btn-desfazer" class="btn-acao">Desfazer</button>
+  <button type="button" class="fab" id="fab-nova" aria-label="Nova transação">+</button>
+
+  <!-- Formulário de transação -->
+  <dialog class="modal" id="modal-transacao" aria-labelledby="modal-titulo">
+    <form method="dialog" id="form-transacao" novalidate>
+      <header class="modal-topo">
+        <h2 id="modal-titulo">Nova transação</h2>
+        <button type="button" class="icone-btn" data-fechar aria-label="Fechar">×</button>
+      </header>
+
+      <div class="alternar-tipo" role="radiogroup" aria-label="Tipo">
+        <button type="button" class="tipo-opcao" data-tipo="despesa" role="radio">Saída</button>
+        <button type="button" class="tipo-opcao" data-tipo="receita" role="radio">Entrada</button>
+        <span class="tipo-indicador" aria-hidden="true"></span>
+      </div>
+
+      <label class="campo-valor">
+        <span class="sr-only">Valor</span>
+        <span class="moeda" aria-hidden="true">R$</span>
+        <input type="text" id="campo-valor" inputmode="decimal" placeholder="0,00" autocomplete="off" required>
+      </label>
+
+      <label class="campo">
+        <span>Descrição</span>
+        <input type="text" id="campo-descricao" maxlength="120" placeholder="Ex.: Mercado, Uber, Salário" autocomplete="off" required>
+      </label>
+      <p class="sugestao" id="sugestao-categoria" hidden></p>
+
+      <div class="campos-duplos">
+        <label class="campo">
+          <span>Categoria</span>
+          <select id="campo-categoria"></select>
+        </label>
+        <label class="campo">
+          <span>Data</span>
+          <input type="date" id="campo-data" required>
+        </label>
+      </div>
+
+      <fieldset class="campo repeticao" id="grupo-repeticao">
+        <legend>Repetição</legend>
+        <div class="chips">
+          <label class="chip-radio"><input type="radio" name="repeticao" value="unica" checked><span>Só esta vez</span></label>
+          <label class="chip-radio"><input type="radio" name="repeticao" value="fixa"><span>Todo mês</span></label>
+          <label class="chip-radio" id="opcao-parcelada"><input type="radio" name="repeticao" value="parcelada"><span>Parcelada</span></label>
+        </div>
+        <label class="campo campo-parcelas" id="campo-parcelas" hidden>
+          <span>Em quantas vezes?</span>
+          <input type="number" id="campo-qtd-parcelas" min="2" max="48" value="2">
+          <small id="dica-parcelas"></small>
+        </label>
+      </fieldset>
+
+      <p class="erro-form" id="erro-form" role="alert"></p>
+
+      <footer class="modal-rodape">
+        <button type="button" class="btn btn-perigo-fantasma" id="btn-excluir-modal" hidden>Excluir</button>
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-fantasma" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario" id="btn-salvar">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Orçamentos -->
+  <dialog class="modal" id="modal-orcamento" aria-labelledby="modal-orc-titulo">
+    <form method="dialog" id="form-orcamento">
+      <header class="modal-topo">
+        <h2 id="modal-orc-titulo">Orçamento mensal por categoria</h2>
+        <button type="button" class="icone-btn" data-fechar aria-label="Fechar">×</button>
+      </header>
+      <p class="modal-texto">Defina quanto quer gastar no máximo em cada categoria. Deixe vazio para não acompanhar.</p>
+      <div class="orcamento-campos" id="orcamento-campos"></div>
+      <footer class="modal-rodape">
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-fantasma" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar orçamento</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirmação com opções -->
+  <dialog class="modal modal-pequeno" id="modal-confirmar" aria-labelledby="confirmar-titulo">
+    <form method="dialog">
+      <h2 id="confirmar-titulo"></h2>
+      <p class="modal-texto" id="confirmar-texto"></p>
+      <footer class="modal-rodape modal-rodape-coluna" id="confirmar-botoes"></footer>
+    </form>
+  </dialog>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden>
+    <span id="aviso-texto"></span>
+    <button type="button" class="aviso-acao" id="aviso-acao" hidden>Desfazer</button>
   </div>
 
-  <footer class="app-rodape">
-    <p>Projeto acadêmico — dados salvos localmente no seu navegador.</p>
-  </footer>
-
   <script src="auth.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

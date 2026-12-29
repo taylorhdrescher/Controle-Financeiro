@@ -4,55 +4,84 @@
 ![HTML](https://img.shields.io/badge/HTML-5-e34f26)
 ![CSS](https://img.shields.io/badge/CSS-3-1572b6)
 ![JavaScript](https://img.shields.io/badge/JavaScript-puro-f7df1e)
+![Testes](https://img.shields.io/badge/testes-22-brightgreen)
 
-Site responsivo de controle financeiro pessoal: registre, edite e exclua receitas e despesas com data (com opção de desfazer a exclusão), acompanhe o saldo, filtre por mês, veja os gastos por categoria e defina metas mensais, tudo salvo no próprio navegador.
+Painel de finanças pessoais que responde à pergunta que todo mundo faz no meio do mês: **"quanto vai sobrar?"**. Registra entradas e saídas, contas fixas e compras parceladas, e mostra para onde foi o dinheiro, quanto ainda dá para gastar em cada categoria e a previsão do saldo no fim do mês. Tudo no navegador, sem servidor.
 
-Projeto de faculdade desenvolvido do zero, em microetapas guiadas, como parte do aprendizado de programação.
+Começou como projeto de faculdade, construído do zero em microetapas, e depois foi reformulado com painel novo, gráficos e regras de negócio testadas.
 
-![Página inicial](docs/telas/inicio.png)
+![Painel com saldo, previsão do fim do mês e gráficos](docs/telas/painel.jpg)
 
-| App | Login |
+| Página inicial | Login |
 | --- | --- |
-| ![Saldo, resumo e extrato](docs/telas/app.png) | ![Tela de login](docs/telas/login.jpg) |
+| ![Página inicial](docs/telas/inicio.png) | ![Tela de login](docs/telas/login.jpg) |
 
-## Funcionalidades
+## O que o painel faz
+
+- **Previsão do fim do mês**: saldo de hoje + o que já está agendado (parcelas e contas fixas) + o ritmo de gastos do dia a dia. Aparece em número e como linha tracejada no gráfico.
+- **Contas fixas**: marque "Todo mês" e aluguel, salário ou academia se repetem sozinhos. Dá para excluir só um mês ou parar de repetir.
+- **Compras parceladas**: "R$ 2.400 em 10x" vira 10 lançamentos, um por mês, sem perder centavos na divisão.
+- **Orçamento por categoria**: barra de progresso, aviso aos 80% e alerta quando estoura.
+- **Resumo inteligente**: maior gasto do mês, categoria que mais subiu em relação ao mês anterior, quanto você guardou e quanto vai em assinaturas.
+- **Gráficos interativos** em SVG puro: rosca por categoria (clique para filtrar as transações), barras dos últimos 6 meses e linha do saldo.
+- **Categoria sugerida automaticamente** pela descrição ("iFood" vira Alimentação, "Uber" vira Transporte), também na importação.
+- **Importar extrato CSV** arrastando o arquivo: aceita o formato do app e o de bancos (separador `;`, data `DD/MM/AAAA`, valor negativo como saída, `1.500,50`).
+- Busca, filtros por tipo e categoria, transações agrupadas por dia, "Desfazer" depois de excluir ou importar.
+- Tema escuro e claro, atalhos de teclado (`N` nova transação, `/` buscar, `←` `→` trocar de mês) e layout de app no celular.
+
+## Funcionalidades (lista completa)
 
 - [x] Saldo atual (receitas somam, despesas subtraem)
 - [x] Cadastro de receitas e despesas (descrição + valor + data)
 - [x] Extrato com o histórico das transações, data e ordem do mais recente
 - [x] Editar e excluir transações, com confirmação antes de remover
-- [x] Desfazer a última exclusão por 6 segundos, restaurando saldo e posição
+- [x] Desfazer exclusões e importações por alguns segundos
 - [x] Dados salvos no navegador (localStorage): não se perdem ao atualizar
 - [x] Validação: impede transações sem valor e sem data válida
-- [x] Categorias (moradia, alimentação, transporte, lazer, saúde, outros)
+- [x] Categorias de saída (moradia, alimentação, transporte, saúde, educação, lazer, assinaturas, compras, outros) e de entrada (salário, freela, investimentos, outros)
 - [x] Resumo com total de receitas, despesas e saldo do período
-- [x] Filtro por mês, com opção "Todos os períodos"
+- [x] Navegação mês a mês, inclusive meses futuros com o que já está agendado
 - [x] Gastos por categoria no período selecionado
-- [x] Metas mensais por categoria (barra de progresso e aviso de limite excedido)
+- [x] Orçamento mensal por categoria (barra de progresso, aviso aos 80% e alerta de limite excedido)
 - [x] Importação de extrato em CSV com data
 - [x] Open Finance simulado com data automática
 - [x] Landing page responsiva
 - [x] Cadastro e login simulados, com dados separados por usuário (senha de 8+ caracteres e confirmação)
 - [x] Migração automática de transações antigas (data e id)
-- [x] Exportar relatório em CSV do período selecionado
+- [x] Exportar relatório em CSV do mês, protegido contra fórmulas maliciosas no Excel
 
 ## Tecnologias
 
 - **HTML**: estrutura das páginas
-- **CSS**: visual responsivo (tema dark + laranja)
-- **JavaScript**: lógica e interação
+- **CSS**: visual responsivo, tema escuro e claro, animações que respeitam "reduzir movimento"
+- **JavaScript (módulos ES)**: lógica e interação, sem framework
+- **SVG**: gráficos desenhados à mão, sem biblioteca
+- **node --test**: testes automatizados das regras de negócio
 - **localStorage**: persistência dos dados no navegador
 - **Web Crypto (PBKDF2)**: proteção das senhas
 
-Sem frameworks, sem servidor: simples e ideal para aprender.
+Sem frameworks, sem servidor e sem etapa de build.
 
-## Como usar
+### Como o código está organizado
 
-1. Baixe ou clone este repositório.
-2. Abra a pasta e dê dois cliques em `index.html` (ou use o **Live Server** do VS Code, que recarrega a cada salvamento).
-3. Crie uma conta (simulada), entre no app e adicione suas receitas e despesas com data.
+A regra mais importante do projeto: **a lógica de dinheiro não conhece a tela**. Tudo o que é cálculo (saldo, parcelas, contas fixas, previsão, orçamento, CSV) fica em `js/financas.js`, que só recebe dados e devolve resultados. Por isso dá para testar cada regra com `node --test` sem abrir o navegador, e o CI roda esses testes a cada push.
 
-No app, use o filtro de período para ver o resumo, o extrato e as metas de cada mês. No extrato, **Editar** e **Excluir** corrigem lançamentos; depois de excluir, **Desfazer** aparece por 6 segundos. **Exportar CSV** baixa o relatório do período, que pode ser importado de volta. Para testar a importação, use o arquivo `exemplo-extrato.csv`.
+Outros cuidados:
+
+- **Dinheiro em centavos** nas contas, para não acumular erro de ponto flutuante (em JavaScript, `0.1 + 0.2` não dá `0.3`).
+- **Saldo sempre calculado** a partir das transações (a versão antiga guardava o saldo separado, e ele podia ficar diferente).
+- **Datas como texto `AAAA-MM-DD`** no fuso de quem usa, com ajuste para meses curtos: uma conta do dia 31 cai em 28/02.
+
+## Como rodar
+
+Os módulos JavaScript precisam ser servidos por um servidor local (abrir o arquivo direto com dois cliques não funciona):
+
+```bash
+npm start      # sobe em http://localhost:5500
+npm test       # roda os testes das regras de negócio
+```
+
+Ou use o **Live Server** do VS Code. Depois, crie uma conta (simulada) e entre no app. Para testar a importação, arraste o arquivo `exemplo-extrato.csv`.
 
 ## Segurança (e os limites de um app sem servidor)
 
@@ -75,9 +104,15 @@ Controle-Financeiro/
 ├── cadastro.html/.js   → criação de conta
 ├── login.html/.js      → login
 ├── auth.js             → autenticação simulada e proteção de senhas (PBKDF2)
-├── app.html            → o aplicativo (saldo, filtro, extrato, metas, CSV, Open Finance)
-├── app.js              → lógica do app
-├── style.css           → visual do app
+├── app.html            → o painel
+├── style.css           → visual do painel (tema escuro e claro)
+├── js/
+│   ├── financas.js     → regras de negócio (sem tela): saldo, parcelas, contas fixas, previsão, CSV
+│   ├── dados.js        → leitura e gravação por usuário no localStorage, migração de dados antigos
+│   ├── graficos.js     → gráficos em SVG (rosca, barras, linha)
+│   └── app.js          → liga tudo na tela
+├── test/
+│   └── financas.test.js → testes das regras de negócio (node --test)
 ├── exemplo-extrato.csv → arquivo de exemplo para testar a importação
 └── docs/
     ├── TUTORIAL.md/.pdf, ebook.html   → o aprendizado, microetapa por microetapa
@@ -103,7 +138,8 @@ Depois da apresentação na faculdade, o projeto recebeu:
 - O app não grava mais dados "sem dono" quando alguém abre a página sem estar logado.
 - Correção de layout no celular: a tela ficava mais larga que o aparelho por causa do campo de arquivo.
 - Documentação organizada na pasta `docs/`, com imagens das telas.
-- CI no GitHub Actions conferindo a sintaxe de todos os arquivos JavaScript.
+- CI no GitHub Actions rodando os testes e conferindo a sintaxe de todo o JavaScript.
+- **Reformulação do painel**: visual novo com gráficos, previsão do fim do mês, contas fixas, compras parceladas, orçamento com alertas, resumo inteligente, categoria automática, tema claro, atalhos e layout de app no celular. A lógica foi separada da tela e ganhou 22 testes.
 
 ## Autor
 

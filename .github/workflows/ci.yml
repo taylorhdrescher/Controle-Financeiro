@@ -1,5 +1,5 @@
-# Integração Contínua (CI): a cada push ou pull request, o GitHub
-# confere se nenhum arquivo JavaScript ficou com erro de sintaxe.
+# Integração Contínua (CI): a cada push ou pull request, o GitHub roda os
+# testes das regras de negócio e confere a sintaxe de todo o JavaScript.
 name: CI
 
 on:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   verificar:
-    name: Sintaxe do JavaScript
+    name: Testes e sintaxe
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: 24
 
-      - name: Conferir todos os .js
+      - name: Conferir a sintaxe de todos os .js
         run: |
-          for arquivo in *.js; do
+          for arquivo in *.js js/*.js test/*.js; do
             node --check "$arquivo" && echo "ok: $arquivo"
           done
+
+      - name: Testes das regras de negócio
+        run: npm test
