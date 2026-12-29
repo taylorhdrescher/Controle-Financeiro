@@ -99,6 +99,9 @@ Depois da apresentação na faculdade, o projeto recebeu:
 - Troca do hash de senha caseiro (32 bits, fácil de quebrar) por **PBKDF2** com sal, com migração automática das contas antigas.
 - Valores no padrão brasileiro com ponto de milhar (**R$ 1.253,35**), via `Intl.NumberFormat`.
 - Valores do extrato sem quebra de linha.
+- Importação de CSV que entende valores como `1.500,50` e `R$ 2.000` e avisa quantas linhas foram ignoradas e por quê.
+- O app não grava mais dados "sem dono" quando alguém abre a página sem estar logado.
+- Correção de layout no celular: a tela ficava mais larga que o aparelho por causa do campo de arquivo.
 - Documentação organizada na pasta `docs/`, com imagens das telas.
 - CI no GitHub Actions conferindo a sintaxe de todos os arquivos JavaScript.
 

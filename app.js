@@ -3,6 +3,11 @@ exigirLogin();
 var usuario = usuarioAtual();
 var prefixo = "cf_" + (usuario ? usuario.email : "anon") + "_";
 
+// Sem login, a página está sendo redirecionada: nada deve ser gravado.
+function podeSalvar() {
+  return Boolean(usuario);
+}
+
 function lerJSON(chave, fallback) {
   try {
     return JSON.parse(localStorage.getItem(chave)) || fallback;
@@ -123,14 +128,16 @@ function migrarIdsAntigos() {
 
 function exibirSaldo() {
   document.getElementById("saldo").textContent = formatarDinheiro(saldo);
-  localStorage.setItem(prefixo + "saldo", saldo);
+  if (podeSalvar()) localStorage.setItem(prefixo + "saldo", saldo);
 }
 
 function salvarTransacoes() {
+  if (!podeSalvar()) return;
   localStorage.setItem(prefixo + "transacoes", JSON.stringify(transacoes));
 }
 
 function salvarMetas() {
+  if (!podeSalvar()) return;
   localStorage.setItem(prefixo + "metas", JSON.stringify(metas));
 }
 
@@ -728,9 +735,25 @@ function dividirLinhaCSV(linha) {
   return colunas;
 }
 
+// Lê valores como 45, 45.90, 45,90 ou 1.500,50 (formato brasileiro).
+function lerValorCSV(texto) {
+  var limpo = String(texto || "").trim().replace(/^R\$\s*/i, "");
+
+  if (limpo.indexOf(",") !== -1) {
+    // 1.500,50 -> 1500.50
+    limpo = limpo.replace(/\./g, "").replace(",", ".");
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(limpo)) {
+    // 2.000 ou 1.250.000 -> pontos são separadores de milhar
+    limpo = limpo.replace(/\./g, "");
+  }
+
+  return Number(limpo);
+}
+
 function importarCSV(texto) {
   var linhas = texto.replace(/^\uFEFF/, "").split(/\r?\n/);
   var importadas = 0;
+  var ignoradas = 0;
   var ultimoMes = "";
 
   for (var i = 0; i < linhas.length; i++) {
@@ -742,16 +765,24 @@ function importarCSV(texto) {
 
     var partes = dividirLinhaCSV(linha);
     var descricao = partes[0].trim();
-    var valor = Number(String(partes[1] || "").trim().replace(",", "."));
+
+    // Cabeçalho (descricao,valor,...) não é transação nem erro.
+    if (importadas === 0 && ignoradas === 0 && descricao.toLowerCase() === "descricao") {
+      continue;
+    }
+
+    var valor = lerValorCSV(partes[1]);
     var tipo = (partes[2] || "").trim().toLowerCase();
     var categoria = (partes[3] || "").trim();
     var data = (partes[4] || "").trim();
 
     if (descricao === "" || !isFinite(valor) || valor <= 0) {
+      ignoradas = ignoradas + 1;
       continue;
     }
 
     if (tipo !== "receita" && tipo !== "despesa") {
+      ignoradas = ignoradas + 1;
       continue;
     }
 
@@ -772,7 +803,13 @@ function importarCSV(texto) {
 
   var statusCsv = document.getElementById("csv-status");
   if (statusCsv) {
-    statusCsv.textContent = importadas + " transação(ões) importada(s).";
+    var resumo = importadas + " transação(ões) importada(s).";
+
+    if (ignoradas > 0) {
+      resumo += " " + ignoradas + " linha(s) ignorada(s): confira se têm descrição, valor maior que zero e tipo receita ou despesa.";
+    }
+
+    statusCsv.textContent = resumo;
   }
 
   var inputCsv = document.getElementById("arquivo-csv");
