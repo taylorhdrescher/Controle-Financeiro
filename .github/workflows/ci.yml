@@ -1,0 +1,29 @@
+# Integração Contínua (CI): a cada push ou pull request, o GitHub
+# confere se nenhum arquivo JavaScript ficou com erro de sintaxe.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# O workflow só pode LER o repositório.
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: Sintaxe do JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Conferir todos os .js
+        run: |
+          for arquivo in *.js; do
+            node --check "$arquivo" && echo "ok: $arquivo"
+          done

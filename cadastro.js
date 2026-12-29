@@ -31,10 +31,21 @@ document.getElementById("form-cadastro").addEventListener("submit", function (ev
     return;
   }
 
-  var usuarios = carregarUsuarios();
-  usuarios.push({ nome: nome, email: email, senha: hashSenha(senha) });
-  salvarUsuarios(usuarios);
+  if (!criptografiaDisponivel()) {
+    mensagemAuth("Seu navegador não permite proteger a senha. Abra o site por http://localhost ou https.");
+    return;
+  }
 
-  mensagemAuth("Conta criada! Redirecionando para o login...");
-  window.location.href = "login.html";
+  var botao = evento.submitter;
+  if (botao) botao.disabled = true;
+  mensagemAuth("Criando sua conta...");
+
+  protegerSenha(senha).then(function (senhaProtegida) {
+    var usuarios = carregarUsuarios();
+    usuarios.push({ nome: nome, email: email, senha: senhaProtegida });
+    salvarUsuarios(usuarios);
+
+    mensagemAuth("Conta criada! Redirecionando para o login...");
+    window.location.href = "login.html";
+  });
 });

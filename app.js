@@ -15,8 +15,11 @@ var saldo = Number(localStorage.getItem(prefixo + "saldo")) || 0;
 var transacoes = lerJSON(prefixo + "transacoes", []);
 var metas = lerJSON(prefixo + "metas", {});
 
+// Formata no padrão brasileiro: R$ 1.253,35 (com ponto de milhar).
+var formatoReal = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
 function formatarDinheiro(valor) {
-  return "R$ " + valor.toFixed(2).replace(".", ",");
+  return formatoReal.format(valor);
 }
 
 function ehDespesa(transacao) {

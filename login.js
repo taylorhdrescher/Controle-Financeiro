@@ -18,12 +18,39 @@ document.getElementById("form-login").addEventListener("submit", function (event
     }
   }
 
-  if (!encontrado || encontrado.senha !== hashSenha(senha)) {
+  if (!encontrado) {
     mensagemAuth("Email ou senha inválidos.");
     return;
   }
 
-  definirSessao(email);
-  mensagemAuth("Login realizado! Abrindo o app...");
-  window.location.href = "app.html";
+  if (!criptografiaDisponivel()) {
+    mensagemAuth("Seu navegador não permite conferir a senha. Abra o site por http://localhost ou https.");
+    return;
+  }
+
+  var botao = evento.submitter;
+  if (botao) botao.disabled = true;
+
+  conferirSenha(encontrado, senha).then(function (confere) {
+    if (!confere) {
+      if (botao) botao.disabled = false;
+      mensagemAuth("Email ou senha inválidos.");
+      return;
+    }
+
+    // Conta criada no formato antigo? Aproveita o login para proteger a senha.
+    var conversao = Promise.resolve();
+    if (typeof encontrado.senha === "string") {
+      conversao = protegerSenha(senha).then(function (senhaProtegida) {
+        encontrado.senha = senhaProtegida;
+        atualizarUsuario(encontrado);
+      });
+    }
+
+    conversao.then(function () {
+      definirSessao(email);
+      mensagemAuth("Login realizado! Abrindo o app...");
+      window.location.href = "app.html";
+    });
+  });
 });

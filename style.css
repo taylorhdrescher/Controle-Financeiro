@@ -429,6 +429,7 @@ a:focus-visible {
   font-family: var(--font-mono);
   font-size: 0.98rem;
   font-weight: 600;
+  white-space: nowrap; /* o valor nunca quebra em duas linhas */
 }
 
 .transacao-lado {

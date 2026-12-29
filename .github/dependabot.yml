@@ -1,0 +1,7 @@
+# Dependabot: avisa quando sai versão nova das ações usadas no CI.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
